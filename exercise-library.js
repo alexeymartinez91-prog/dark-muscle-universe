@@ -37,26 +37,56 @@
 
   let externalLoaded=false;
   const externalButton=$("loadExternalCatalogBtn"),catalogStatus=$("catalogStatus");
-  const muscleMap={"chest":"Pecho","pectorals":"Pecho","pectoralis major":"Pecho","back":"Espalda","latissimus dorsi":"Espalda","lats":"Espalda","trapezius":"Espalda","rhomboids":"Espalda","shoulders":"Hombros","deltoid":"Hombros","deltoids":"Hombros","biceps":"Bíceps","biceps brachii":"Bíceps","triceps":"Tríceps","triceps brachii":"Tríceps","quadriceps":"Piernas","quadriceps femoris":"Piernas","hamstrings":"Piernas","adductors":"Piernas","legs":"Piernas","thighs":"Piernas","calves":"Gemelos","gastrocnemius":"Gemelos","soleus":"Gemelos","glutes":"Glúteos","gluteus maximus":"Glúteos","gluteus medius":"Glúteos","abs":"Abdominales","abdominals":"Abdominales","rectus abdominis":"Abdominales","obliques":"Abdominales"};
-  const cleanText=value=>String(value||"").replace(/<[^>]*>/g," ").replace(/&nbsp;/g," ").replace(/&amp;/g,"&").replace(/\s+/g," ").trim();
+  const normKey=value=>String(value||"").normalize("NFD").replace(/[\\u0300-\\u036f]/g,"").toLowerCase().replace(/[^a-z0-9]+/g," ").trim();
+  const muscleMap={
+    "chest":"Pecho","pectorals":"Pecho","pectoralis major":"Pecho","pectoralis minor":"Pecho","pecs":"Pecho",
+    "back":"Espalda","latissimus dorsi":"Espalda","lats":"Espalda","trapezius":"Espalda","rhomboids":"Espalda","erector spinae":"Espalda","lower back":"Espalda","upper back":"Espalda",
+    "shoulders":"Hombros","deltoid":"Hombros","deltoids":"Hombros","anterior deltoid":"Hombros","lateral deltoid":"Hombros","posterior deltoid":"Hombros",
+    "biceps":"Bíceps","biceps brachii":"Bíceps","brachialis":"Bíceps","triceps":"Tríceps","triceps brachii":"Tríceps",
+    "quadriceps":"Piernas","quadriceps femoris":"Piernas","hamstrings":"Piernas","adductors":"Piernas","abductors":"Piernas","legs":"Piernas","thighs":"Piernas","hip flexors":"Piernas",
+    "calves":"Gemelos","gastrocnemius":"Gemelos","soleus":"Gemelos",
+    "glutes":"Glúteos","gluteus maximus":"Glúteos","gluteus medius":"Glúteos","gluteus minimus":"Glúteos",
+    "abs":"Abdominales","abdominals":"Abdominales","rectus abdominis":"Abdominales","obliques":"Abdominales","transverse abdominis":"Abdominales","core":"Abdominales"
+  };
+  const equipmentMap={
+    "barbell":"Barra","ez bar":"Barra","curl bar":"Barra","olympic bar":"Barra","dumbbell":"Mancuernas","dumbbells":"Mancuernas",
+    "machine":"Máquina","machines":"Máquina","leverage machine":"Máquina","smith machine":"Máquina",
+    "cable":"Polea","cables":"Polea","pulley":"Polea","cable machine":"Polea",
+    "bodyweight":"Peso corporal","body weight":"Peso corporal","none":"Peso corporal","pull up bar":"Peso corporal",
+    "resistance band":"Otro","resistance bands":"Otro","band":"Otro","kettlebell":"Otro","medicine ball":"Otro","stability ball":"Otro","bench":"Otro"
+  };
+  const muscleFallback=[
+    [/bench press|chest fly|pec deck|push up|pushup|dip chest/,"Pecho"],
+    [/lat pulldown|pull up|pullup|chin up|row|deadlift|back extension|pullover/,"Espalda"],
+    [/shoulder press|overhead press|lateral raise|front raise|rear delt|face pull|reverse fly/,"Hombros"],
+    [/bicep|curl/,"Bíceps"],[/tricep|pushdown|skull crusher/,"Tríceps"],
+    [/squat|leg press|leg extension|leg curl|lunge|split squat|hack squat/,"Piernas"],
+    [/hip thrust|glute bridge|kickback|glute/,"Glúteos"],
+    [/calf raise|calves/,"Gemelos"],[/crunch|sit up|plank|abdominal|hanging leg raise/,"Abdominales"]
+  ];
+  const cleanText=value=>String(value||"").replace(/<[^>]*>/g," ").replace(/&nbsp;/g," ").replace(/&amp;/g,"&").replace(/\\s+/g," ").trim();
   function normalizeExternal(item){
     const translations=Array.isArray(item.translations)?item.translations:[];
     const tr=translations.find(t=>t.language===4)||translations.find(t=>t.language===2)||translations[0]||{};
     const name=cleanText(tr.name||item.name||"");if(!name)return null;
-    const primary=(item.muscles||[]).map(m=>cleanText(m.name||m.name_en||"")).filter(Boolean);
-    const secondary=(item.muscles_secondary||[]).map(m=>cleanText(m.name||m.name_en||"")).filter(Boolean);
-    const muscle=primary.map(m=>muscleMap[m.toLowerCase()]).find(Boolean)||"Otro";
-    const equipment=(item.equipment||[]).map(x=>cleanText(x.name||"")).filter(Boolean);
+    const primary=(item.muscles||[]).map(m=>cleanText(m.name_en||m.name||m.name_es||"")).filter(Boolean);
+    const secondary=(item.muscles_secondary||[]).map(m=>cleanText(m.name_en||m.name||m.name_es||"")).filter(Boolean);
+    const allText=normKey(name+" "+cleanText(tr.description||""));
+    let muscle=primary.map(m=>muscleMap[normKey(m)]).find(Boolean);
+    if(!muscle) muscle=muscleFallback.find(([pattern])=>pattern.test(allText))?.[1]||"Otro";
+    const rawEquipment=(item.equipment||[]).map(x=>cleanText(typeof x==="string"?x:(x.name_en||x.name||""))).filter(Boolean);
+    const normalizedEquipment=rawEquipment.map(x=>equipmentMap[normKey(x)]||"Otro");
+    const equipment=[...new Set(normalizedEquipment)].join(", ")||"No especificado";
     const description=cleanText(tr.description||tr.notes||"");
     const media=[...(item.images||[]),...(item.videos||[])].map(m=>m.image||m.video||m.url).filter(Boolean);
-    return {name,muscle,secondary:secondary.join(", ")||"—",equipment:equipment.join(", ")||"No especificado",type:"Base externa",technique:description||"Consulta la ficha de origen para los detalles de ejecución.",mistakes:"La fuente no proporciona errores frecuentes estructurados para este ejercicio.",source:"wger",sourceUrl:"https://wger.de/exercise/"+(item.exercise_base||item.id)+"/view-base",license:tr.license?.full_name||tr.license?.name||"Consultar ficha",author:tr.license_author||item.license_author||"Contribuidores wger",media};
+    return {name,muscle,secondary:secondary.map(m=>muscleMap[normKey(m)]||m).join(", ")||"—",equipment,type:"Base externa",technique:description||"Consulta la ficha de origen para los detalles de ejecución.",mistakes:"La fuente no proporciona errores frecuentes estructurados para este ejercicio.",source:"wger",sourceUrl:"https://wger.de/exercise/"+(item.exercise_base||item.id)+"/view-base",license:tr.license?.full_name||tr.license?.name||"Consultar ficha",author:tr.license_author||item.license_author||"Contribuidores wger",media};
   }
   async function loadExternalCatalog(){
     if(externalLoaded)return;
     externalButton.disabled=true;externalButton.textContent="CARGANDO CATÁLOGO…";
     catalogStatus.textContent="Conectando con wger y descargando ejercicios por páginas.";
     try{
-      let imported=[];const cached=localStorage.getItem("dm_wger_catalog_v1");
+      let imported=[];const cached=localStorage.getItem("dm_wger_catalog_v2");
       if(cached){try{imported=JSON.parse(cached)||[]}catch{}}
       if(!imported.length){
         let url="https://wger.de/api/v2/exerciseinfo/?limit=100&offset=0",pages=0;
@@ -68,7 +98,7 @@
           url=payload.next||null;pages++;
           catalogStatus.textContent="Importando ejercicios… "+imported.length+" cargados.";
         }
-        localStorage.setItem("dm_wger_catalog_v1",JSON.stringify(imported));
+        localStorage.setItem("dm_wger_catalog_v2",JSON.stringify(imported));
       }
       const known=new Set(exercises.map(x=>x.name.toLowerCase()));
       const unique=imported.filter(x=>!known.has(x.name.toLowerCase()));
