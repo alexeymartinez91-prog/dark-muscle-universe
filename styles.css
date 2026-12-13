@@ -106,3 +106,27 @@
 .intelligent-insights b{color:#f18a94}
 @media(max-width:850px){.intelligent-grid{grid-template-columns:1fr}.intelligent-kpis{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:600px){.intelligent-control-panel{grid-template-columns:1fr}.intelligent-kpis{gap:7px}.intelligent-kpis>div{padding:10px}.intelligent-kpis strong{font-size:21px}}
+
+
+/* ADAPTIVE TRAINING ENGINE */
+.adaptive-hero{padding:26px;display:grid;grid-template-columns:1.4fr 1fr;gap:20px;align-items:center;margin-bottom:14px;background:radial-gradient(circle at 85% 20%,rgba(190,35,53,.17),transparent 38%),#111}
+.adaptive-hero h2{font:800 clamp(34px,5vw,58px)/.95 var(--display);letter-spacing:-1px;margin:12px 0}
+.adaptive-hero h2 span{color:#ed4655}
+.adaptive-hero .muted{max-width:500px;font-size:11px;line-height:1.7}
+.adaptive-action{display:flex;flex-direction:column;align-items:center;gap:12px}
+.adaptive-action>span{font-size:8px;letter-spacing:1.2px;color:#777}
+.adaptive-summary-panel,.adaptive-results-panel{margin-bottom:14px}
+.adaptive-summary{font-size:11px;line-height:1.8;color:#aaa}
+.adaptive-summary b{color:#f18a94;font-size:16px}
+.adaptive-exercise-list{display:grid;gap:10px}
+.adaptive-card{padding:16px;border:1px solid #30272a;background:#151214}
+.adaptive-card-head{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
+.adaptive-card-head h3{font:700 21px var(--display);margin:4px 0 0}
+.adaptive-card-head>strong{font:700 21px var(--display);color:#f18a94;text-align:right;white-space:nowrap}
+.adaptive-card-head>strong small{display:block;font:8px var(--font);color:#777;letter-spacing:.8px}
+.adaptive-card .eyebrow{font-size:8px;color:#f18a94;margin:0}
+.adaptive-meta{font-size:9px;color:#888;line-height:1.7;margin:10px 0}
+.adaptive-advice{border-top:1px solid #30272a;padding-top:10px}
+.adaptive-advice>b{font-size:11px;color:#eee}
+.adaptive-advice p{font-size:10px;color:#aaa;line-height:1.7;margin:5px 0 0}
+@media(max-width:700px){.adaptive-hero{grid-template-columns:1fr}.adaptive-action{align-items:flex-start}.adaptive-action .btn{width:100%}.adaptive-card-head h3{font-size:18px}.adaptive-card-head>strong{font-size:18px}}
