@@ -24,3 +24,25 @@ Los perfiles y datos se guardan en `localStorage` del navegador. No existe todav
 DARK MUSCLE © 2026 — DISCIPLINE BUILDS EVERYTHING.
 
 <!-- Pages deployment refresh: no application changes. -->
+
+## Fase 11 · Supabase Data Core
+
+Se incorpora `supabase/schema.sql` como base de datos preparada para la futura conexión con Supabase:
+- Perfiles vinculados a Supabase Auth.
+- Medidas corporales, rutinas y entrenamientos.
+- Políticas Row Level Security (RLS) para que cada cuenta solo pueda acceder a sus propios registros.
+- Campos `payload` JSONB para conservar los datos originales durante la migración.
+- Identificadores legacy para relacionar los registros locales con los nuevos registros remotos.
+
+### Estado de la integración
+
+Este commit **solo prepara el esquema SQL**. La aplicación publicada continúa usando el almacenamiento local del navegador. Todavía no hay conexión activa con Supabase ni migración automática de datos.
+
+### Preparación
+
+1. Crear un proyecto en Supabase.
+2. Abrir **SQL Editor** y ejecutar el contenido de `supabase/schema.sql`.
+3. Configurar Supabase Auth y verificar las políticas RLS.
+4. En una fase posterior, integrar el cliente Supabase mediante configuración pública segura y migración controlada.
+
+No introducir nunca la clave `service_role` en archivos del frontend ni en el repositorio. La clave pública `anon/publishable` puede usarse en el cliente cuando RLS esté correctamente configurado.
