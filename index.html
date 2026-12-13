@@ -10,7 +10,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700;800;900&family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="styles.css?v=3">
+  <link rel="stylesheet" href="styles.css?v=4">
 </head>
 <body>
   <div id="authView" class="auth-screen">
@@ -92,6 +92,16 @@
 
       <section class="page" id="page-training">
         <div class="page-heading"><div><p class="eyebrow">SMART TRAINING LOG</p><h1>ENTRENAMIENTO<span class="red-dot">.</span></h1><p class="muted">Registra cada serie. Mide cada progreso.</p></div></div>
+        <section class="panel execution-panel">
+          <div class="panel-heading"><div><p class="eyebrow">ROUTINE EXECUTION ENGINE</p><h3>ENTRENAR SEGÚN TU PLAN</h3></div><span class="count-pill">PLAN → SESSION</span></div>
+          <div class="execution-controls">
+            <label>Programa<select id="executionRoutineSelect"><option value="">Selecciona una rutina guardada</option></select></label>
+            <label>Día planificado<select id="executionDaySelect" disabled><option value="">Primero elige un programa</option></select></label>
+            <button class="btn btn-primary" type="button" id="loadPlannedWorkoutBtn" disabled>CARGAR ENTRENAMIENTO ↗</button>
+          </div>
+          <p class="form-hint" id="executionHint">Elige un programa y un día para cargar automáticamente sus ejercicios y objetivos.</p>
+          <div class="weekly-compliance" id="weeklyCompliance"><div class="empty-state">Tu cumplimiento semanal aparecerá al seleccionar una rutina.</div></div>
+        </section>
         <div class="training-layout">
           <article class="panel session-builder">
             <div class="panel-heading"><div><p class="eyebrow">NEW WORKOUT</p><h3>NUEVA SESIÓN</h3></div><span class="count-pill">TRACKER 2.0</span></div>
@@ -154,7 +164,7 @@
   </div>
   <div class="toast" id="toast" role="status"></div>
   <script src="app.js?v=3"></script>
-  <script src="training.js?v=2"></script>
+  <script src="training.js?v=3"></script>
   <script src="progression.js?v=1"></script>
   <script src="routine-builder.js?v=1"></script>
 </body>
