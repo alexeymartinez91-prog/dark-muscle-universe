@@ -10,7 +10,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700;800;900&family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="styles.css?v=9">
+  <link rel="stylesheet" href="styles.css?v=10">
 </head>
 <body>
   <div id="authView" class="auth-screen">
@@ -54,6 +54,7 @@
         <button class="nav-link" data-page="library"><span>▣</span> Biblioteca</button>
         <button class="nav-link" data-page="analytics"><span>▥</span> Analytics</button>
         <button class="nav-link" data-page="coach"><span>✦</span> AI Coach</button>
+        <button class="nav-link" data-page="intelligent"><span>⌘</span> Sistema inteligente</button>
       </nav>
       <div class="sidebar-bottom">
         <div class="side-status"><i></i><div>UNIVERSE STATUS<small>Tu evolución, en marcha</small></div></div>
@@ -185,6 +186,23 @@
         </div>
         <p class="coach-disclaimer">Este primer motor utiliza reglas transparentes sobre tus registros locales; no es todavía un modelo generativo ni sustituye a un entrenador cualificado. Las recomendaciones son orientativas: interpreta el volumen junto con técnica, esfuerzo, recuperación y contexto individual.</p>
       </section>
+      <section class="page" id="page-intelligent">
+        <div class="page-heading"><div><p class="eyebrow">DARK MUSCLE · INTELLIGENT TRAINING SYSTEM</p><h1>SISTEMA INTELIGENTE<span class="red-dot">.</span></h1><p class="muted">Tu planificación frente a tus entrenamientos reales. Sin inventar sesiones.</p></div><span class="count-pill">PLAN VS REALIDAD</span></div>
+        <section class="panel intelligent-control-panel">
+          <div><p class="eyebrow">ACTIVE PROGRAM</p><h3>SELECCIONA TU RUTINA</h3><p class="form-hint">El análisis utiliza los días y ejercicios guardados en el programa seleccionado.</p></div>
+          <label>Programa<select id="intelligentRoutineSelect"><option value="">Cargando programas...</option></select></label>
+        </section>
+        <section class="panel intelligent-panel">
+          <div class="panel-heading"><div><p class="eyebrow">WEEKLY EXECUTION</p><h3>CUMPLIMIENTO DEL PLAN</h3></div><span class="count-pill">SEMANA ACTUAL</span></div>
+          <div id="intelligentSummary"><div class="empty-state">Selecciona un programa para analizarlo.</div></div>
+        </section>
+        <div class="intelligent-grid">
+          <article class="panel intelligent-panel"><div class="panel-heading"><div><p class="eyebrow">SCHEDULE TRACKER</p><h3>CALENDARIO DE ENTRENAMIENTO</h3></div></div><div id="intelligentSchedule" class="intelligent-schedule"><div class="empty-state">El calendario aparecerá aquí.</div></div></article>
+          <article class="panel intelligent-panel"><div class="panel-heading"><div><p class="eyebrow">VOLUME AUDIT</p><h3>SERIES PLANIFICADAS VS REALES</h3></div></div><div id="intelligentVolume" class="intelligent-volume"><div class="empty-state">El volumen aparecerá aquí.</div></div></article>
+        </div>
+        <article class="panel intelligent-panel"><div class="panel-heading"><div><p class="eyebrow">SYSTEM INSIGHTS</p><h3>LECTURA INTELIGENTE</h3></div><span class="count-pill">BASADO EN REGISTROS</span></div><div id="intelligentInsights" class="intelligent-insights">Selecciona un programa para generar el análisis.</div></article>
+        <p class="coach-disclaimer">Una sesión solo cuenta como completada si se guardó vinculada al programa y al día planificado. Las sesiones manuales no vinculadas se señalan aparte. El sistema compara series registradas, no evalúa técnica, esfuerzo ni recuperación.</p>
+      </section>
       <section class="page" id="page-library">
         <div class="page-heading"><div><p class="eyebrow">EXERCISE INTELLIGENCE LIBRARY</p><h1>BIBLIOTECA<span class="red-dot">.</span></h1><p class="muted">Explora movimientos, aprende su ejecución y añádelos a tus programas.</p></div></div>
         <section class="panel library-tools">
@@ -229,5 +247,6 @@
   <script src="exercise-library.js?v=4"></script>
   <script src="analytics.js?v=1"></script>
   <script src="coach.js?v=2"></script>
+  <script src="intelligent-system.js?v=1"></script>
 </body>
 </html>
