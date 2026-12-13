@@ -126,7 +126,17 @@
     $("metricsTable").innerHTML=d.metrics.length?[...d.metrics].reverse().map(m=>'<tr><td>'+fmtDate(m.date)+'</td><td>'+(m.weight??"—")+'</td><td>'+(m.waist??"—")+'</td><td>'+(m.chest??"—")+'</td><td>'+(m.arm??"—")+'</td><td><button class="delete-btn" data-remove="metrics" data-id="'+m.id+'" aria-label="Eliminar registro">×</button></td></tr>').join(""):'<tr><td colspan="6" class="empty-cell">Todavía no hay registros.</td></tr>';
   }
   function renderRoutines() {
-    const d=userData(); $("routineList").innerHTML=d.routines.length?d.routines.map(r=>'<article class="routine-card"><div class="panel-heading"><div><p class="eyebrow">TRAINING SPLIT</p><h3>'+escapeHtml(r.name)+'</h3></div><button class="delete-btn" data-remove="routines" data-id="'+r.id+'" aria-label="Eliminar rutina">×</button></div><p class="muscles">'+escapeHtml(r.muscles)+'</p><pre>'+escapeHtml(r.exercises||"Sin ejercicios añadidos todavía.")+'</pre></article>').join(""):'<div class="empty-state panel">Todavía no has creado ninguna rutina.</div>';
+    const d=userData(), list=$("routineList");
+    if (!list) return;
+    list.innerHTML=d.routines.length?d.routines.map(r=>{
+      if (Array.isArray(r.days)) {
+        const trainingDays=r.days.filter(day=>day.exercises&&day.exercises.length);
+        const summary=trainingDays.map(day=>'<div class="saved-day"><b>'+escapeHtml(day.label)+'</b><span>'+day.exercises.length+' ejercicios</span><ul>'+day.exercises.map(ex=>'<li>'+escapeHtml(ex.name)+' · '+ex.sets+'×'+escapeHtml(ex.reps)+' · RIR '+escapeHtml(ex.rir)+' · '+ex.rest+'s descanso</li>').join("")+'</ul></div>').join("");
+        return '<article class="routine-card advanced-routine-card"><div class="panel-heading"><div><p class="eyebrow">'+escapeHtml(r.goal||"TRAINING PLAN")+'</p><h3>'+escapeHtml(r.name)+'</h3></div><button class="delete-btn" data-remove="routines" data-id="'+r.id+'" aria-label="Eliminar rutina">×</button></div><p class="muscles">'+trainingDays.length+' días de entrenamiento · '+r.days.length+' días planificados</p><div class="saved-week">'+summary+'</div></article>';
+      }
+      return '<article class="routine-card"><div class="panel-heading"><div><p class="eyebrow">TRAINING SPLIT</p><h3>'+escapeHtml(r.name)+'</h3></div><button class="delete-btn" data-remove="routines" data-id="'+r.id+'" aria-label="Eliminar rutina">×</button></div><p class="muscles">'+escapeHtml(r.muscles)+'</p><pre>'+escapeHtml(r.exercises||"Sin ejercicios añadidos todavía.")+'</pre></article>';
+    }).join(""):'<div class="empty-state panel">Todavía no has creado ningún plan semanal.</div>';
+    const total=$("routineTotal"); if(total) total.textContent=d.routines.length+" PROGRAMAS";
   }
   document.addEventListener("click",e=>{const btn=e.target.closest("[data-remove]");if(btn)removeItem(btn.dataset.remove,btn.dataset.id);});
   if(data.currentUser && currentUser()) enterApp();
