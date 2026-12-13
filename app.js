@@ -62,13 +62,13 @@
     $("avatar").textContent=user.name.trim().charAt(0).toUpperCase();
     $("todayDate").textContent=new Date().toLocaleDateString("es-ES",{weekday:"long",day:"2-digit",month:"long",year:"numeric"}).toUpperCase();
     if ($("workoutDate")) $("workoutDate").value=dateToday(); $("metricDate").value=dateToday();
-    renderAll(); showPage("overview");
+    renderAll(); window.dispatchEvent(new Event("darkmuscle:data-updated")); showPage("overview");
   }
   $("logoutBtn").addEventListener("click",()=>{data.currentUser=null;save();$("appView").classList.add("hidden");$("authView").classList.remove("hidden");$("passwordInput").value="";});
   function showPage(page) {
     document.querySelectorAll(".page").forEach(el=>el.classList.toggle("active",el.id==="page-"+page));
     document.querySelectorAll(".nav-link[data-page]").forEach(el=>el.classList.toggle("active",el.dataset.page===page));
-    $("crumb").textContent=({overview:"RESUMEN",training:"ENTRENAMIENTOS",progress:"MI PROGRESO",routines:"RUTINAS"})[page];
+    $("crumb").textContent=({overview:"RESUMEN",training:"ENTRENAMIENTOS",progress:"MI PROGRESO",routines:"RUTINAS",library:"BIBLIOTECA",analytics:"ANALYTICS"})[page];
     $("sidebar").classList.remove("open");
     window.scrollTo({top:0,behavior:"smooth"});
   }
