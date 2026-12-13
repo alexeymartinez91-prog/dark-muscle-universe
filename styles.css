@@ -57,3 +57,20 @@
 .analytics-insight-copy b{color:#f18a94}
 @media(max-width:900px){.analytics-stats{grid-template-columns:repeat(2,minmax(0,1fr))}.analytics-lower{grid-template-columns:1fr}}
 @media(max-width:520px){.muscle-bar-row{grid-template-columns:82px minmax(0,1fr) 30px;gap:7px}.muscle-bar-label{font-size:9px}}
+
+
+/* DARK MUSCLE COACH */
+.coach-hero{padding:26px;display:grid;grid-template-columns:1.4fr 1fr;gap:20px;align-items:center;margin-bottom:14px;background:radial-gradient(circle at 85% 20%,rgba(190,35,53,.17),transparent 38%),#111}
+.coach-hero h2{font:800 clamp(34px,5vw,58px)/.95 var(--display);letter-spacing:-1px;margin:12px 0}
+.coach-hero h2 span{color:#ed4655}
+.coach-hero .muted{max-width:500px;font-size:11px;line-height:1.7}
+.coach-action{display:flex;flex-direction:column;align-items:center;gap:12px}
+.coach-action>span{font-size:8px;letter-spacing:1.2px;color:#777}
+.coach-orb{width:76px;height:76px;border-radius:50%;display:grid;place-items:center;font-size:34px;color:#ff7782;border:1px solid #6c2730;background:radial-gradient(circle,#3b141a,#160d0f 70%);box-shadow:0 0 38px rgba(227,38,54,.13)}
+.coach-recommendations{display:grid;gap:10px}
+.coach-recommendation{padding:15px;border:1px solid #30272a;background:#151214}
+.coach-recommendation h4{font:700 14px var(--display);margin:0 0 7px;color:#f18a94}
+.coach-recommendation p{font-size:11px;line-height:1.7;color:#aaa;margin:0}
+.coach-recommendation .coach-tag{font-size:8px;letter-spacing:1px;color:#777;margin-bottom:7px}
+.coach-disclaimer{font-size:9px;color:#777;line-height:1.7;margin-top:12px}
+@media(max-width:700px){.coach-hero{grid-template-columns:1fr}.coach-action{align-items:flex-start}.coach-action .btn{width:100%}}
