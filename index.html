@@ -10,7 +10,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700;800;900&family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="styles.css?v=6">
+  <link rel="stylesheet" href="styles.css?v=7">
 </head>
 <body>
   <div id="authView" class="auth-screen">
@@ -52,6 +52,7 @@
         <button class="nav-link" data-page="progress"><span>⌁</span> Mi progreso</button>
         <button class="nav-link" data-page="routines"><span>▦</span> Rutinas</button>
         <button class="nav-link" data-page="library"><span>▣</span> Biblioteca</button>
+        <button class="nav-link" data-page="analytics"><span>▥</span> Analytics</button>
       </nav>
       <div class="sidebar-bottom">
         <div class="side-status"><i></i><div>UNIVERSE STATUS<small>Tu evolución, en marcha</small></div></div>
@@ -142,6 +143,25 @@
         <article class="panel table-panel"><div class="panel-heading"><div><p class="eyebrow">YOUR HISTORY</p><h3>REGISTROS ANTERIORES</h3></div></div><div class="table-wrap"><table><thead><tr><th>FECHA</th><th>PESO</th><th>CINTURA</th><th>PECHO</th><th>BRAZO</th><th></th></tr></thead><tbody id="metricsTable"><tr><td colspan="6" class="empty-cell">Todavía no hay registros.</td></tr></tbody></table></div></article>
       </section>
 
+      <section class="page" id="page-analytics">
+        <div class="page-heading"><div><p class="eyebrow">DARK MUSCLE · SMART ANALYTICS</p><h1>ANÁLISIS<span class="red-dot">.</span></h1><p class="muted">Entiende dónde concentras tu trabajo y cómo evoluciona.</p></div><span class="count-pill">ÚLTIMOS 28 DÍAS</span></div>
+        <div class="analytics-stats">
+          <article class="stat-card"><div class="stat-top"><span>SESIONES</span><b>01</b></div><strong id="anSessions">0</strong><p>Entrenamientos registrados</p></article>
+          <article class="stat-card"><div class="stat-top"><span>SERIES EFECTIVAS REGISTRADAS</span><b>02</b></div><strong id="anSets">0</strong><p>Series con repeticiones válidas</p></article>
+          <article class="stat-card"><div class="stat-top"><span>VOLUMEN TOTAL</span><b>03</b></div><strong id="anVolume">0</strong><p>Repeticiones × kg · referencia</p></article>
+          <article class="stat-card accent-stat"><div class="stat-top"><span>MÚSCULOS CLASIFICADOS</span><b>04</b></div><strong id="anMuscles">0</strong><p>Grupos con trabajo identificado</p></article>
+        </div>
+        <article class="panel analytics-panel">
+          <div class="panel-heading"><div><p class="eyebrow">WEEKLY DISTRIBUTION</p><h3>VOLUMEN POR GRUPO MUSCULAR</h3></div><span class="count-pill">SERIES · 28 DÍAS</span></div>
+          <div id="muscleVolumeChart" class="muscle-volume-chart"><div class="empty-state">Registra entrenamientos para generar tu análisis.</div></div>
+          <p class="form-hint">Cuenta series registradas en ejercicios asociados a un grupo muscular. No equivale por sí solo a series efectivas ni mide la calidad de ejecución.</p>
+        </article>
+        <div class="analytics-lower">
+          <article class="panel analytics-panel"><div class="panel-heading"><div><p class="eyebrow">TRAINING FREQUENCY</p><h3>FRECUENCIA POR MÚSCULO</h3></div></div><div id="muscleFrequencyList" class="analytics-list"><div class="empty-state">Aún no hay datos suficientes.</div></div></article>
+          <article class="panel analytics-panel"><div class="panel-heading"><div><p class="eyebrow">FOUR-WEEK TREND</p><h3>EVOLUCIÓN SEMANAL</h3></div></div><div id="weeklyTrend" class="weekly-trend"><div class="empty-state">Registra sesiones durante varias semanas para comparar.</div></div></article>
+        </div>
+        <article class="panel analytics-panel analytics-insights"><div class="panel-heading"><div><p class="eyebrow">DATA QUALITY</p><h3>LECTURA DEL ANÁLISIS</h3></div><span class="count-pill" id="anCoverage">COBERTURA —</span></div><div id="analyticsInsights" class="analytics-insight-copy">El análisis aparecerá cuando registres entrenamientos.</div></article>
+      </section>
       <section class="page" id="page-library">
         <div class="page-heading"><div><p class="eyebrow">EXERCISE INTELLIGENCE LIBRARY</p><h1>BIBLIOTECA<span class="red-dot">.</span></h1><p class="muted">Explora movimientos, aprende su ejecución y añádelos a tus programas.</p></div></div>
         <section class="panel library-tools">
@@ -184,5 +204,6 @@
   <script src="progression.js?v=1"></script>
   <script src="routine-builder.js?v=1"></script>
   <script src="exercise-library.js?v=4"></script>
+  <script src="analytics.js?v=1"></script>
 </body>
 </html>
