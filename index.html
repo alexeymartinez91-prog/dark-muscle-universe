@@ -10,7 +10,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700;800;900&family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="styles.css?v=5">
+  <link rel="stylesheet" href="styles.css?v=6">
 </head>
 <body>
   <div id="authView" class="auth-screen">
@@ -146,7 +146,8 @@
         <div class="page-heading"><div><p class="eyebrow">EXERCISE INTELLIGENCE LIBRARY</p><h1>BIBLIOTECA<span class="red-dot">.</span></h1><p class="muted">Explora movimientos, aprende su ejecución y añádelos a tus programas.</p></div></div>
         <section class="panel library-tools">
           <div class="library-search-row"><label class="library-search">BUSCAR EJERCICIO<input id="librarySearch" type="search" placeholder="Ej. press inclinado, jalón, curl..."></label><label>GRUPO MUSCULAR<select id="libraryMuscle"><option value="">Todos los grupos</option><option>Pecho</option><option>Espalda</option><option>Hombros</option><option>Bíceps</option><option>Tríceps</option><option>Piernas</option><option>Glúteos</option><option>Abdominales</option><option>Gemelos</option></select></label><label>EQUIPAMIENTO<select id="libraryEquipment"><option value="">Todo el equipamiento</option><option>Barra</option><option>Mancuernas</option><option>Máquina</option><option>Polea</option><option>Peso corporal</option></select></label></div>
-          <div class="library-result-line"><span id="libraryResultCount">Cargando ejercicios...</span><span>CATÁLOGO INICIAL · AMPLIABLE</span></div>
+          <div class="library-result-line"><span id="libraryResultCount">Cargando ejercicios...</span><span>CATÁLOGO LOCAL + BASE ABIERTA</span></div>
+          <div class="catalog-import-row"><div><b>AMPLIAR BIBLIOTECA</b><p>Importa ejercicios de la base abierta wger. Incluye nombres, músculos, equipamiento y medios cuando están disponibles.</p></div><button class="btn btn-primary" type="button" id="loadExternalCatalogBtn">CARGAR CATÁLOGO AMPLIADO ↗</button></div><p class="catalog-status" id="catalogStatus">La biblioteca local funciona sin conexión. Puedes importar el catálogo externo cuando quieras.</p>
         </section>
         <section class="library-add-panel panel">
           <div><p class="eyebrow">ROUTINE INTEGRATION</p><h3>AÑADIR A UN PLAN GUARDADO</h3><p class="form-hint">Selecciona un programa y un día. Después podrás añadir cualquier ejercicio de la biblioteca directamente a esa sesión.</p></div>
