@@ -104,5 +104,13 @@ create trigger dm_on_auth_user_created
   after insert on auth.users
   for each row execute procedure public.dm_handle_new_user();
 
+-- La función solo debe ejecutarse desde el trigger, no como RPC pública.
+revoke all on function public.dm_handle_new_user() from public, anon, authenticated;
+
+grant usage on schema public to authenticated;
+grant select, insert, update, delete on
+  public.dm_profiles, public.dm_metrics, public.dm_routines, public.dm_workouts
+  to authenticated;
+
 -- Nota: nunca expongas la service_role key en el navegador.
 -- La app actual sigue funcionando con localStorage hasta completar la integración.
