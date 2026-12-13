@@ -130,3 +130,28 @@
 .adaptive-advice>b{font-size:11px;color:#eee}
 .adaptive-advice p{font-size:10px;color:#aaa;line-height:1.7;margin:5px 0 0}
 @media(max-width:700px){.adaptive-hero{grid-template-columns:1fr}.adaptive-action{align-items:flex-start}.adaptive-action .btn{width:100%}.adaptive-card-head h3{font-size:18px}.adaptive-card-head>strong{font-size:18px}}
+
+
+/* ADAPTIVE ENGINE PRO AUDIT */
+.adaptive-set-audit{margin-top:14px;padding-top:12px;border-top:1px solid #30272a}
+.adaptive-audit-heading{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}
+.adaptive-audit-heading b{font-size:9px;letter-spacing:1px;color:#eee}
+.adaptive-audit-heading span{font-size:8px;color:#888}
+.adaptive-table-wrap{overflow-x:auto}
+.adaptive-set-table{width:100%;border-collapse:collapse;min-width:520px;font-size:9px}
+.adaptive-set-table th{text-align:left;color:#777;font-size:8px;letter-spacing:.7px;padding:8px 7px;border-bottom:1px solid #30272a}
+.adaptive-set-table td{padding:9px 7px;color:#aaa;border-bottom:1px solid rgba(255,255,255,.045)}
+.adaptive-set-table td:first-child{color:#eee;font-weight:700}
+.adaptive-set-alert td{background:rgba(190,35,53,.075)}
+.adaptive-set-alert td:last-child{color:#f18a94}
+.adaptive-rir{display:inline-block;padding:3px 6px;border-radius:3px;font-size:8px;white-space:nowrap;letter-spacing:.2px}
+.adaptive-rir.low{background:rgba(190,35,53,.16);color:#ff8792}
+.adaptive-rir.mid{background:rgba(210,145,55,.13);color:#e8bc78}
+.adaptive-rir.good{background:rgba(70,150,105,.13);color:#8ed1a7}
+.adaptive-rir.unknown{background:#242124;color:#888}
+.adaptive-audit-note{font-size:9px;color:#888;line-height:1.6;margin:9px 0 0}
+.adaptive-next-step{margin-top:12px;padding:12px;border-left:2px solid #ed4655;background:rgba(190,35,53,.07)}
+.adaptive-next-step .eyebrow{font-size:8px;color:#f18a94;margin:0 0 5px}
+.adaptive-next-step strong{display:block;color:#fff;font:700 18px var(--display)}
+.adaptive-next-step p:last-child{font-size:9px;line-height:1.65;color:#aaa;margin:5px 0 0}
+@media(max-width:700px){.adaptive-set-table{min-width:490px}.adaptive-next-step strong{font-size:16px}}
