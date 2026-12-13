@@ -33,3 +33,27 @@
 
 /* EXPANDED OPEN EXERCISE CATALOG */
 .catalog-import-row{display:flex;align-items:center;justify-content:space-between;gap:18px;margin-top:16px;padding:16px;background:#171012;border:1px solid #482027}.catalog-import-row b{font:700 19px var(--display);letter-spacing:.5px}.catalog-import-row p,.catalog-status{font-size:10px;color:#999;line-height:1.55;margin:5px 0 0}.catalog-import-row .btn{white-space:nowrap}.catalog-status{margin-top:10px}.library-source{font-size:9px;color:#777;border-top:1px solid #292929;padding-top:8px;line-height:1.5}.library-media{display:flex;gap:8px;flex-wrap:wrap}.library-media a{font-size:9px;color:#ff8b94;text-decoration:none;border-bottom:1px solid #6b2730;padding-bottom:2px}@media(max-width:700px){.catalog-import-row{align-items:stretch;flex-direction:column}.catalog-import-row .btn{width:100%}}
+
+
+/* SMART ANALYTICS */
+.analytics-stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-bottom:14px}
+.analytics-panel{margin-bottom:14px;min-width:0}
+.muscle-volume-chart{display:grid;gap:12px}
+.muscle-bar-row{display:grid;grid-template-columns:105px minmax(0,1fr) 42px;gap:12px;align-items:center}
+.muscle-bar-label{font-size:10px;color:#ccc}
+.muscle-bar-track{height:10px;background:#282326;overflow:hidden}
+.muscle-bar-fill{height:100%;background:linear-gradient(90deg,#8e202d,#ed4655)}
+.muscle-bar-value{text-align:right;font:700 15px var(--display);color:#f18a94}
+.analytics-lower{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.analytics-list{display:grid}
+.analytics-list-row{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:12px 0;border-top:1px solid var(--line);font-size:10px;color:#ccc}
+.analytics-list-row:first-child{border-top:0}
+.analytics-list-row strong{color:#f18a94;font:700 17px var(--display);white-space:nowrap}
+.weekly-trend{display:grid;gap:13px}
+.week-trend-row{display:grid;grid-template-columns:58px minmax(0,1fr) 35px;gap:10px;align-items:center;font-size:9px;color:#aaa}
+.week-trend-track{height:9px;background:#282326}
+.week-trend-fill{height:100%;background:#a83240}
+.analytics-insight-copy{font-size:11px;line-height:1.8;color:#aaa}
+.analytics-insight-copy b{color:#f18a94}
+@media(max-width:900px){.analytics-stats{grid-template-columns:repeat(2,minmax(0,1fr))}.analytics-lower{grid-template-columns:1fr}}
+@media(max-width:520px){.muscle-bar-row{grid-template-columns:82px minmax(0,1fr) 30px;gap:7px}.muscle-bar-label{font-size:9px}}
