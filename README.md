@@ -22,3 +22,5 @@ Los perfiles y datos se guardan en `localStorage` del navegador. No existe todav
 - `app.js` — navegación, formularios y persistencia local.
 
 DARK MUSCLE © 2026 — DISCIPLINE BUILDS EVERYTHING.
+
+<!-- Pages deployment refresh: no application changes. -->
