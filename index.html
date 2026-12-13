@@ -10,7 +10,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700;800;900&family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="styles.css?v=4">
+  <link rel="stylesheet" href="styles.css?v=5">
 </head>
 <body>
   <div id="authView" class="auth-screen">
@@ -51,6 +51,7 @@
         <button class="nav-link" data-page="training"><span>▤</span> Entrenamientos</button>
         <button class="nav-link" data-page="progress"><span>⌁</span> Mi progreso</button>
         <button class="nav-link" data-page="routines"><span>▦</span> Rutinas</button>
+        <button class="nav-link" data-page="library"><span>▣</span> Biblioteca</button>
       </nav>
       <div class="sidebar-bottom">
         <div class="side-status"><i></i><div>UNIVERSE STATUS<small>Tu evolución, en marcha</small></div></div>
@@ -141,6 +142,20 @@
         <article class="panel table-panel"><div class="panel-heading"><div><p class="eyebrow">YOUR HISTORY</p><h3>REGISTROS ANTERIORES</h3></div></div><div class="table-wrap"><table><thead><tr><th>FECHA</th><th>PESO</th><th>CINTURA</th><th>PECHO</th><th>BRAZO</th><th></th></tr></thead><tbody id="metricsTable"><tr><td colspan="6" class="empty-cell">Todavía no hay registros.</td></tr></tbody></table></div></article>
       </section>
 
+      <section class="page" id="page-library">
+        <div class="page-heading"><div><p class="eyebrow">EXERCISE INTELLIGENCE LIBRARY</p><h1>BIBLIOTECA<span class="red-dot">.</span></h1><p class="muted">Explora movimientos, aprende su ejecución y añádelos a tus programas.</p></div></div>
+        <section class="panel library-tools">
+          <div class="library-search-row"><label class="library-search">BUSCAR EJERCICIO<input id="librarySearch" type="search" placeholder="Ej. press inclinado, jalón, curl..."></label><label>GRUPO MUSCULAR<select id="libraryMuscle"><option value="">Todos los grupos</option><option>Pecho</option><option>Espalda</option><option>Hombros</option><option>Bíceps</option><option>Tríceps</option><option>Piernas</option><option>Glúteos</option><option>Abdominales</option><option>Gemelos</option></select></label><label>EQUIPAMIENTO<select id="libraryEquipment"><option value="">Todo el equipamiento</option><option>Barra</option><option>Mancuernas</option><option>Máquina</option><option>Polea</option><option>Peso corporal</option></select></label></div>
+          <div class="library-result-line"><span id="libraryResultCount">Cargando ejercicios...</span><span>CATÁLOGO INICIAL · AMPLIABLE</span></div>
+        </section>
+        <section class="library-add-panel panel">
+          <div><p class="eyebrow">ROUTINE INTEGRATION</p><h3>AÑADIR A UN PLAN GUARDADO</h3><p class="form-hint">Selecciona un programa y un día. Después podrás añadir cualquier ejercicio de la biblioteca directamente a esa sesión.</p></div>
+          <div class="library-add-controls"><label>Programa<select id="libraryRoutineSelect"><option value="">Selecciona un programa</option></select></label><label>Día<select id="libraryDaySelect" disabled><option value="">Selecciona un programa primero</option></select></label></div>
+          <p class="form-hint" id="libraryAddHint">Primero guarda un plan semanal en la sección Rutinas.</p>
+        </section>
+        <div id="exerciseLibraryGrid" class="exercise-library-grid"></div>
+        <p class="library-disclaimer">Los vídeos se abren como búsquedas de demostraciones en YouTube; revisa la fuente y la técnica antes de aplicar un ejercicio. El catálogo es una base inicial, no una lista exhaustiva.</p>
+      </section>
       <section class="page" id="page-routines">
         <div class="page-heading"><div><p class="eyebrow">PLAN YOUR PERFORMANCE</p><h1>MIS RUTINAS<span class="red-dot">.</span></h1><p class="muted">Organiza tu entrenamiento y mantén el rumbo.</p></div></div>
         <div class="routine-top">
@@ -167,5 +182,6 @@
   <script src="training.js?v=3"></script>
   <script src="progression.js?v=1"></script>
   <script src="routine-builder.js?v=1"></script>
+  <script src="exercise-library.js?v=1"></script>
 </body>
 </html>
