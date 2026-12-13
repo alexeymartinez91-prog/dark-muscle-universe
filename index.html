@@ -10,7 +10,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700;800;900&family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="styles.css?v=7">
+  <link rel="stylesheet" href="styles.css?v=8">
 </head>
 <body>
   <div id="authView" class="auth-screen">
@@ -53,6 +53,7 @@
         <button class="nav-link" data-page="routines"><span>▦</span> Rutinas</button>
         <button class="nav-link" data-page="library"><span>▣</span> Biblioteca</button>
         <button class="nav-link" data-page="analytics"><span>▥</span> Analytics</button>
+        <button class="nav-link" data-page="coach"><span>✦</span> AI Coach</button>
       </nav>
       <div class="sidebar-bottom">
         <div class="side-status"><i></i><div>UNIVERSE STATUS<small>Tu evolución, en marcha</small></div></div>
@@ -162,6 +163,28 @@
         </div>
         <article class="panel analytics-panel analytics-insights"><div class="panel-heading"><div><p class="eyebrow">DATA QUALITY</p><h3>LECTURA DEL ANÁLISIS</h3></div><span class="count-pill" id="anCoverage">COBERTURA —</span></div><div id="analyticsInsights" class="analytics-insight-copy">El análisis aparecerá cuando registres entrenamientos.</div></article>
       </section>
+      <section class="page" id="page-coach">
+        <div class="page-heading"><div><p class="eyebrow">DARK MUSCLE · INTELLIGENT COACHING</p><h1>AI COACH<span class="red-dot">.</span></h1><p class="muted">Analiza tus registros y convierte los datos en decisiones de entrenamiento.</p></div><span class="count-pill">COACH ENGINE 1.0</span></div>
+        <section class="coach-hero panel">
+          <div><p class="eyebrow">YOUR PERFORMANCE, DECODED</p><h2>ENTRENA CON<br><span>INTENCIÓN.</span></h2><p class="muted">Tu análisis se basa en los entrenamientos guardados en este dispositivo. No inventa datos ni modifica tus rutinas.</p></div>
+          <div class="coach-action"><div class="coach-orb">✦</div><button class="btn btn-primary" type="button" id="runCoachAnalysis">ANALIZAR MI ENTRENAMIENTO ↗</button><span id="coachLastRun">ANÁLISIS BAJO DEMANDA</span></div>
+        </section>
+        <div class="analytics-stats coach-stats">
+          <article class="stat-card"><div class="stat-top"><span>SESIONES · 28 DÍAS</span><b>01</b></div><strong id="coachSessions">—</strong><p>Frecuencia reciente</p></article>
+          <article class="stat-card"><div class="stat-top"><span>SERIES REGISTRADAS</span><b>02</b></div><strong id="coachSets">—</strong><p>Trabajo anotado</p></article>
+          <article class="stat-card"><div class="stat-top"><span>GRUPOS IDENTIFICADOS</span><b>03</b></div><strong id="coachMuscles">—</strong><p>Según tus rutinas</p></article>
+          <article class="stat-card"><div class="stat-top"><span>DATOS CLASIFICADOS</span><b>04</b></div><strong id="coachCoverage">—</strong><p>Series con músculo asignado</p></article>
+        </div>
+        <article class="panel coach-report">
+          <div class="panel-heading"><div><p class="eyebrow">COACH REPORT</p><h3>RECOMENDACIONES PERSONALIZADAS</h3></div><span class="count-pill" id="coachStatus">ESPERANDO ANÁLISIS</span></div>
+          <div id="coachRecommendations" class="coach-recommendations"><div class="empty-state">Pulsa «Analizar mi entrenamiento» para generar tu primer informe.</div></div>
+        </article>
+        <div class="analytics-lower">
+          <article class="panel analytics-panel"><div class="panel-heading"><div><p class="eyebrow">TRAINING BALANCE</p><h3>REPARTO DE SERIES</h3></div></div><div id="coachMuscleBalance" class="analytics-list"><div class="empty-state">Aún no hay datos analizados.</div></div></article>
+          <article class="panel analytics-panel"><div class="panel-heading"><div><p class="eyebrow">PROGRESSION WATCH</p><h3>SEGUIMIENTO DE EJERCICIOS</h3></div></div><div id="coachProgressWatch" class="analytics-list"><div class="empty-state">Aún no hay datos analizados.</div></div></article>
+        </div>
+        <p class="coach-disclaimer">Este primer motor utiliza reglas transparentes sobre tus registros locales; no es todavía un modelo generativo ni sustituye a un entrenador cualificado. Las recomendaciones son orientativas: interpreta el volumen junto con técnica, esfuerzo, recuperación y contexto individual.</p>
+      </section>
       <section class="page" id="page-library">
         <div class="page-heading"><div><p class="eyebrow">EXERCISE INTELLIGENCE LIBRARY</p><h1>BIBLIOTECA<span class="red-dot">.</span></h1><p class="muted">Explora movimientos, aprende su ejecución y añádelos a tus programas.</p></div></div>
         <section class="panel library-tools">
@@ -205,5 +228,6 @@
   <script src="routine-builder.js?v=1"></script>
   <script src="exercise-library.js?v=4"></script>
   <script src="analytics.js?v=1"></script>
+  <script src="coach.js?v=1"></script>
 </body>
 </html>
