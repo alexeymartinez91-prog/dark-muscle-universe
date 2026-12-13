@@ -90,9 +90,20 @@
       </section>
 
       <section class="page" id="page-training">
-        <div class="page-heading"><div><p class="eyebrow">LOG YOUR WORK</p><h1>ENTRENAMIENTOS<span class="red-dot">.</span></h1><p class="muted">Registra tus sesiones y construye tu historial.</p></div></div>
-        <div class="content-grid">
-          <article class="panel form-panel"><p class="eyebrow">NEW SESSION</p><h3>REGISTRAR SESIÓN</h3><form id="workoutForm" class="stack-form"><label>Nombre de la sesión<input id="workoutName" placeholder="Ej. Espalda + bíceps" required></label><div class="form-two"><label>Fecha<input id="workoutDate" type="date" required></label><label>Duración (min)<input id="workoutDuration" type="number" min="1" max="600" placeholder="60"></label></div><label>Notas<textarea id="workoutNotes" rows="4" placeholder="Ejercicios, cargas, sensaciones..."></textarea></label><button class="btn btn-primary" type="submit">GUARDAR SESIÓN ↗</button></form></article>
+        <div class="page-heading"><div><p class="eyebrow">SMART TRAINING LOG</p><h1>ENTRENAMIENTO<span class="red-dot">.</span></h1><p class="muted">Registra cada serie. Mide cada progreso.</p></div></div>
+        <div class="training-layout">
+          <article class="panel session-builder">
+            <div class="panel-heading"><div><p class="eyebrow">NEW WORKOUT</p><h3>NUEVA SESIÓN</h3></div><span class="count-pill">TRACKER 2.0</span></div>
+            <form id="smartWorkoutForm" class="stack-form">
+              <div class="form-two"><label>Nombre de la sesión<input id="smartWorkoutName" placeholder="Ej. Espalda + bíceps" required></label><label>Fecha<input id="smartWorkoutDate" type="date" required></label></div>
+              <div class="form-two"><label>Duración (min)<input id="smartWorkoutDuration" type="number" min="1" max="600" placeholder="60"></label><label>Tipo de sesión<select id="smartWorkoutType"><option>Hipertrofia</option><option>Fuerza</option><option>Full body</option><option>Cardio</option><option>Otro</option></select></label></div>
+              <div class="exercise-header"><div><p class="eyebrow">EXERCISE TRACKER</p><h3>EJERCICIOS Y SERIES</h3></div><button class="btn btn-outline" type="button" id="addExerciseBtn">＋ AÑADIR EJERCICIO</button></div>
+              <div id="exerciseBuilder" class="exercise-builder"></div>
+              <label>Notas de la sesión<textarea id="smartWorkoutNotes" rows="3" placeholder="Sensaciones, técnica, observaciones..."></textarea></label>
+              <button class="btn btn-primary" type="submit">GUARDAR ENTRENAMIENTO ↗</button>
+              <p class="form-hint">RIR = repeticiones que te habrían quedado en reserva al terminar la serie.</p>
+            </form>
+          </article>
           <article class="panel history-panel"><div class="panel-heading"><div><p class="eyebrow">TRAINING HISTORY</p><h3>HISTORIAL</h3></div><span class="count-pill" id="workoutCount">0 SESIONES</span></div><div id="workoutList" class="list-stack"><div class="empty-state">Tus sesiones aparecerán aquí.</div></div></article>
         </div>
       </section>
@@ -115,5 +126,6 @@
   </div>
   <div class="toast" id="toast" role="status"></div>
   <script src="app.js"></script>
+  <script src="training.js"></script>
 </body>
 </html>
