@@ -133,8 +133,22 @@
 
       <section class="page" id="page-routines">
         <div class="page-heading"><div><p class="eyebrow">PLAN YOUR PERFORMANCE</p><h1>MIS RUTINAS<span class="red-dot">.</span></h1><p class="muted">Organiza tu entrenamiento y mantén el rumbo.</p></div></div>
-        <div class="routine-top"><article class="panel form-panel"><p class="eyebrow">CREATE YOUR SPLIT</p><h3>NUEVA RUTINA</h3><form id="routineForm" class="stack-form"><label>Nombre<input id="routineName" placeholder="Ej. Torso A" required></label><label>Grupo muscular<input id="routineMuscles" placeholder="Ej. Pecho, espalda, hombro" required></label><label>Ejercicios<textarea id="routineExercises" rows="4" placeholder="Press banca — 3×8&#10;Remo — 3×10"></textarea></label><button class="btn btn-primary" type="submit">CREAR RUTINA ↗</button></form></article><div class="routine-info"><p class="eyebrow">BUILT FOR CONSISTENCY</p><h2>PLANIFICA.<br><span>EJECUTA.</span><br>PROGRESA.</h2><p class="muted">Una buena rutina es aquella que puedes seguir, medir y mejorar.</p></div></div>
-        <div class="section-heading"><div><p class="eyebrow">YOUR TRAINING BLUEPRINT</p><h2>RUTINAS GUARDADAS</h2></div></div><div id="routineList" class="routine-list"><div class="empty-state panel">Todavía no has creado ninguna rutina.</div></div>
+        <div class="routine-top">
+          <article class="panel form-panel">
+            <p class="eyebrow">ADVANCED ROUTINE BUILDER</p><h3>CREA TU PLAN SEMANAL</h3>
+            <form id="advancedRoutineForm" class="stack-form">
+              <label>Nombre del programa<input id="advancedRoutineName" placeholder="Ej. Classic Physique · 4 días" required></label>
+              <label>Objetivo principal<select id="advancedRoutineGoal"><option>Hipertrofia</option><option>Fuerza</option><option>Recomposición corporal</option><option>Rendimiento general</option></select></label>
+              <div class="builder-intro"><b>DISEÑA TU SEMANA</b><span>Selecciona los días de entrenamiento y añade ejercicios a cada uno.</span></div>
+              <div id="weeklyBuilder" class="weekly-builder"></div>
+              <button class="btn btn-primary" type="submit">GUARDAR PLAN SEMANAL ↗</button>
+              <p class="form-hint">Puedes dejar días de descanso y añadir tantos ejercicios como necesites.</p>
+            </form>
+          </article>
+          <div class="routine-info"><p class="eyebrow">BUILT FOR CONSISTENCY</p><h2>PLANIFICA.<br><span>EJECUTA.</span><br>PROGRESA.</h2><p class="muted">Diseña tu división semanal, organiza los ejercicios y controla el trabajo previsto.</p><div class="routine-feature"><span>01</span> Calendario semanal <span>02</span> Prescripción por ejercicio <span>03</span> Preparado para biblioteca de vídeos</div></div>
+        </div>
+        <div class="section-heading routine-saved-heading"><div><p class="eyebrow">YOUR TRAINING BLUEPRINT</p><h2>PLANES GUARDADOS</h2></div><span class="count-pill" id="routineTotal">0 PROGRAMAS</span></div>
+        <div id="routineList" class="routine-list"><div class="empty-state panel">Todavía no has creado ningún plan semanal.</div></div>
       </section>
     </main>
   </div>
@@ -142,5 +156,6 @@
   <script src="app.js?v=2"></script>
   <script src="training.js?v=2"></script>
   <script src="progression.js?v=1"></script>
+  <script src="routine-builder.js?v=1"></script>
 </body>
 </html>
