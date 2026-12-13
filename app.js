@@ -61,7 +61,7 @@
     $("topName").textContent=user.name.toUpperCase(); $("welcomeName").textContent=user.name.split(" ")[0].toUpperCase();
     $("avatar").textContent=user.name.trim().charAt(0).toUpperCase();
     $("todayDate").textContent=new Date().toLocaleDateString("es-ES",{weekday:"long",day:"2-digit",month:"long",year:"numeric"}).toUpperCase();
-    $("workoutDate").value=dateToday(); $("metricDate").value=dateToday();
+    if ($("workoutDate")) $("workoutDate").value=dateToday(); $("metricDate").value=dateToday();
     renderAll(); showPage("overview");
   }
   $("logoutBtn").addEventListener("click",()=>{data.currentUser=null;save();$("appView").classList.add("hidden");$("authView").classList.remove("hidden");$("passwordInput").value="";});
@@ -82,7 +82,7 @@
     if (![metric.weight,metric.waist,metric.chest,metric.arm].some(v=>v!==null)) return notify("Introduce al menos una medida.");
     data.metrics.push(metric); save(); e.target.reset(); $("metricDate").value=dateToday(); renderAll(); notify("Registro corporal guardado.");
   });
-  $("workoutForm").addEventListener("submit",e=>{
+  if ($("workoutForm")) $("workoutForm").addEventListener("submit",e=>{
     e.preventDefault();
     const workout={id:uid(),userId:data.currentUser,name:$("workoutName").value.trim(),date:$("workoutDate").value,duration:num("workoutDuration"),notes:$("workoutNotes").value.trim()};
     data.workouts.push(workout); save(); e.target.reset(); $("workoutDate").value=dateToday(); renderAll(); notify("Entrenamiento registrado.");
