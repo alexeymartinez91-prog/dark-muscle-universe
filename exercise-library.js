@@ -34,12 +34,60 @@
   ];
   const search=$("librarySearch"),muscle=$("libraryMuscle"),equipment=$("libraryEquipment"),grid=$("exerciseLibraryGrid");
   if(!grid)return;
+
+  let externalLoaded=false;
+  const externalButton=$("loadExternalCatalogBtn"),catalogStatus=$("catalogStatus");
+  const muscleMap={"chest":"Pecho","pectorals":"Pecho","pectoralis major":"Pecho","back":"Espalda","latissimus dorsi":"Espalda","lats":"Espalda","trapezius":"Espalda","rhomboids":"Espalda","shoulders":"Hombros","deltoid":"Hombros","deltoids":"Hombros","biceps":"Bíceps","biceps brachii":"Bíceps","triceps":"Tríceps","triceps brachii":"Tríceps","quadriceps":"Piernas","quadriceps femoris":"Piernas","hamstrings":"Piernas","adductors":"Piernas","legs":"Piernas","thighs":"Piernas","calves":"Gemelos","gastrocnemius":"Gemelos","soleus":"Gemelos","glutes":"Glúteos","gluteus maximus":"Glúteos","gluteus medius":"Glúteos","abs":"Abdominales","abdominals":"Abdominales","rectus abdominis":"Abdominales","obliques":"Abdominales"};
+  const cleanText=value=>String(value||"").replace(/<[^>]*>/g," ").replace(/&nbsp;/g," ").replace(/&amp;/g,"&").replace(/\s+/g," ").trim();
+  function normalizeExternal(item){
+    const translations=Array.isArray(item.translations)?item.translations:[];
+    const tr=translations.find(t=>t.language===4)||translations.find(t=>t.language===2)||translations[0]||{};
+    const name=cleanText(tr.name||item.name||"");if(!name)return null;
+    const primary=(item.muscles||[]).map(m=>cleanText(m.name||m.name_en||"")).filter(Boolean);
+    const secondary=(item.muscles_secondary||[]).map(m=>cleanText(m.name||m.name_en||"")).filter(Boolean);
+    const muscle=primary.map(m=>muscleMap[m.toLowerCase()]).find(Boolean)||"Otro";
+    const equipment=(item.equipment||[]).map(x=>cleanText(x.name||"")).filter(Boolean);
+    const description=cleanText(tr.description||tr.notes||"");
+    const media=[...(item.images||[]),...(item.videos||[])].map(m=>m.image||m.video||m.url).filter(Boolean);
+    return {name,muscle,secondary:secondary.join(", ")||"—",equipment:equipment.join(", ")||"No especificado",type:"Base externa",technique:description||"Consulta la ficha de origen para los detalles de ejecución.",mistakes:"La fuente no proporciona errores frecuentes estructurados para este ejercicio.",source:"wger",sourceUrl:"https://wger.de/exercise/"+(item.exercise_base||item.id)+"/view-base",license:tr.license?.full_name||tr.license?.name||"Consultar ficha",author:tr.license_author||item.license_author||"Contribuidores wger",media};
+  }
+  async function loadExternalCatalog(){
+    if(externalLoaded)return;
+    externalButton.disabled=true;externalButton.textContent="CARGANDO CATÁLOGO…";
+    catalogStatus.textContent="Conectando con wger y descargando ejercicios por páginas.";
+    try{
+      let imported=[];const cached=localStorage.getItem("dm_wger_catalog_v1");
+      if(cached){try{imported=JSON.parse(cached)||[]}catch{}}
+      if(!imported.length){
+        let url="https://wger.de/api/v2/exerciseinfo/?limit=100&offset=0",pages=0;
+        while(url&&pages<20){
+          const response=await fetch(url,{headers:{Accept:"application/json"}});
+          if(!response.ok)throw new Error("HTTP "+response.status);
+          const payload=await response.json();
+          imported.push(...(payload.results||[]).map(normalizeExternal).filter(Boolean));
+          url=payload.next||null;pages++;
+          catalogStatus.textContent="Importando ejercicios… "+imported.length+" cargados.";
+        }
+        localStorage.setItem("dm_wger_catalog_v1",JSON.stringify(imported));
+      }
+      const known=new Set(exercises.map(x=>x.name.toLowerCase()));
+      const unique=imported.filter(x=>!known.has(x.name.toLowerCase()));
+      exercises.push(...unique);externalLoaded=true;render();
+      catalogStatus.textContent=unique.length+" ejercicios nuevos añadidos desde wger. Total visible: "+exercises.length+". La referencia y licencia se muestran cuando están disponibles.";
+      externalButton.textContent="CATÁLOGO CARGADO ✓";
+    }catch(error){
+      catalogStatus.textContent="No se pudo importar ahora ("+error.message+"). El catálogo local sigue disponible; puedes reintentarlo.";
+      externalButton.disabled=false;externalButton.textContent="REINTENTAR CARGA ↗";
+    }
+  }
+  externalButton?.addEventListener("click",loadExternalCatalog);
+
   function videoUrl(ex){return "https://www.youtube.com/results?search_query="+encodeURIComponent(ex.name+" técnica demostración ejercicio");}
   function render(){
     const q=(search.value||"").trim().toLowerCase(),m=muscle.value,e=equipment.value;
     const filtered=exercises.filter(x=>(!q||(x.name+" "+x.muscle+" "+x.secondary+" "+x.equipment).toLowerCase().includes(q))&&(!m||x.muscle===m)&&(!e||x.equipment===e));
     $("libraryResultCount").textContent=filtered.length+" EJERCICIOS";
-    grid.innerHTML=filtered.length?filtered.map((x)=>'<article class="library-card"><div class="library-card-top"><div><p class="eyebrow">'+safe(x.muscle)+' · '+safe(x.type)+'</p><h3>'+safe(x.name)+'</h3></div><span class="library-tag">'+safe(x.equipment)+'</span></div><div class="library-meta">Músculos secundarios: '+safe(x.secondary)+'</div><div class="library-detail"><b>TÉCNICA</b><p>'+safe(x.technique)+'</p></div><div class="library-detail"><b>ERRORES FRECUENTES</b><p>'+safe(x.mistakes)+'</p></div><div class="library-actions"><a href="'+safe(videoUrl(x))+'" target="_blank" rel="noopener noreferrer">▶ VER DEMOSTRACIÓN</a><button type="button" data-add-exercise="'+safe(x.name)+'" data-muscle="'+safe(x.muscle)+'">＋ AÑADIR AL PLAN</button></div></article>').join(""):'<div class="library-empty">No hay ejercicios con esos filtros. Prueba otra búsqueda.</div>';
+    grid.innerHTML=filtered.length?filtered.map((x)=>'<article class="library-card"><div class="library-card-top"><div><p class="eyebrow">'+safe(x.muscle)+' · '+safe(x.type)+'</p><h3>'+safe(x.name)+'</h3></div><span class="library-tag">'+safe(x.equipment)+'</span></div><div class="library-meta">Músculos secundarios: '+safe(x.secondary)+'</div><div class="library-detail"><b>TÉCNICA</b><p>'+safe(x.technique)+'</p></div><div class="library-detail"><b>ERRORES FRECUENTES</b><p>'+safe(x.mistakes)+'</p></div>'+(x.media?.length?'<div class="library-media">'+x.media.map((u,i)=>'<a href="'+safe(u)+'" target="_blank" rel="noopener noreferrer">▶ MEDIO '+(i+1)+'</a>').join("")+'</div>':'')+(x.source?'<div class="library-source">Fuente: <a href="'+safe(x.sourceUrl)+'" target="_blank" rel="noopener noreferrer">wger</a> · Autor: '+safe(x.author)+' · Licencia: '+safe(x.license)+'</div>':'')+'<div class="library-actions"><a href="'+safe((x.media&&x.media.length?x.media[0]:videoUrl(x)))+'" target="_blank" rel="noopener noreferrer">▶ VER DEMOSTRACIÓN</a><button type="button" data-add-exercise="'+safe(x.name)+'" data-muscle="'+safe(x.muscle)+'">＋ AÑADIR AL PLAN</button></div></article>').join(""):'<div class="library-empty">No hay ejercicios con esos filtros. Prueba otra búsqueda.</div>';
   }
   function read(){try{return JSON.parse(localStorage.getItem(STORE))||{};}catch{return {};}}
   function write(d){localStorage.setItem(STORE,JSON.stringify(d));}
