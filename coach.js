@@ -11,6 +11,7 @@
     [/\b(jalon|jalon al pecho|lat pulldown|lat machine|dominada|dominadas|pull up|pullup|chin up|remo|row|low row|seated row|remo bajo|remo sentado|remo con barra|remo mancuerna|pullover|peso muerto|deadlift|face pull espalda)\b/,"Espalda"],
     [/\b(press banca|bench press|press inclinado|incline press|aperturas|chest fly|pec deck|contractora|press pecho|chest press|flexiones|push up|pushup)\b/,"Pecho"],
     [/\b(press militar|shoulder press|overhead press|elevacion lateral|lateral raise|elevacion frontal|front raise|pajaro|reverse fly|rear delt|face pull)\b/,"Hombros"],
+    [/\b(curl femoral|leg curl|curl de piernas)\b/,"Piernas"],
     [/\b(curl|biceps|martillo|hammer curl)\b/,"Bíceps"],
     [/\b(triceps|extension de triceps|pushdown|press frances|skull crusher|fondos triceps)\b/,"Tríceps"],
     [/\b(sentadilla|squat|prensa|leg press|extension de cuadriceps|leg extension|curl femoral|leg curl|zancada|lunge|hack squat|peso muerto rumano|romanian deadlift)\b/,"Piernas"],
@@ -73,7 +74,7 @@
     if(!workouts.length)recommendations.push(card("PRIMER PASO","Todavía no hay sesiones recientes","Registra entrenamientos durante los últimos 28 días. El entrenador necesita datos reales para detectar tendencias."));
     else{
       if(setsTotal&&setsClassified/setsTotal<.7)recommendations.push(card("CALIDAD DEL DATO","Mejora la clasificación muscular","Se ha podido clasificar el "+Math.round(setsClassified/setsTotal*100)+"% de las series. El Coach reconoce automáticamente ejercicios habituales por su nombre; revisa los nombres poco claros o asígnalos en tu rutina."));
-      else if(setsClassified)recommendations.push(card("CLASIFICACIÓN","Grupos musculares identificados","El "+Math.round(setsClassified/setsTotal*100)+"%+" de las series tiene grupo muscular. "+autoClassified+" series se han clasificado automáticamente por el nombre del ejercicio."));
+      else if(setsClassified)recommendations.push(card("CLASIFICACIÓN","Grupos musculares identificados","El "+Math.round(setsClassified/setsTotal*100)+"% de las series tiene grupo muscular. "+autoClassified+" series se han clasificado automáticamente por el nombre del ejercicio."));
       if(workouts.length<4)recommendations.push(card("MUESTRA PEQUEÑA","Aún falta historial","Hay "+workouts.length+" sesiones registradas en 28 días. Toma estas observaciones como preliminares y acumula más registros antes de cambiar tu programación."));
       const stable=[],declining=[];
       for(const ex of exerciseMap.values()){
