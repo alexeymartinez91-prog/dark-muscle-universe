@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#090909">
+  <meta name="description" content="DARK MUSCLE UNIVERSE — tu centro de control fitness.">
+  <title>DARK MUSCLE UNIVERSE</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700;800;900&family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div id="authView" class="auth-screen">
+    <div class="auth-art">
+      <div class="auth-mark">DM<span>.</span></div>
+      <div class="auth-copy">
+        <p class="eyebrow">YOUR TRAINING. YOUR LEGACY.</p>
+        <h1>BUILT<br><span>IN THE</span><br>DARK.</h1>
+        <p class="muted">El siguiente nivel de tu evolución empieza aquí.</p>
+      </div>
+      <div class="auth-foot">DARK MUSCLE UNIVERSE <span>01 / 01</span></div>
+    </div>
+    <div class="auth-panel">
+      <div class="mobile-brand">DM<span>.</span> <small>UNIVERSE</small></div>
+      <div class="auth-box">
+        <p class="eyebrow" id="authEyebrow">WELCOME BACK</p>
+        <h2 id="authTitle">ENTRA EN<br>EL UNIVERSO.</h2>
+        <p class="muted" id="authSubtitle">Accede a tu centro de control.</p>
+        <form id="authForm">
+          <label id="nameField" class="hidden">Nombre<input id="nameInput" type="text" autocomplete="name" placeholder="Tu nombre"></label>
+          <label>Correo electrónico<input id="emailInput" type="email" autocomplete="email" placeholder="nombre@email.com" required></label>
+          <label>Contraseña<input id="passwordInput" type="password" autocomplete="current-password" placeholder="Mínimo 6 caracteres" minlength="6" required></label>
+          <button class="btn btn-primary full" id="authSubmit" type="submit">INICIAR SESIÓN <span>↗</span></button>
+        </form>
+        <p class="auth-switch" id="authSwitch">¿Aún no tienes cuenta? <button type="button" id="toggleAuth">Crear cuenta</button></p>
+        <p class="demo-note">DEMO LOCAL · Los datos se guardan en este navegador.</p>
+        <p class="form-error" id="authError" role="alert"></p>
+      </div>
+    </div>
+  </div>
+
+  <div id="appView" class="app-shell hidden">
+    <aside class="sidebar" id="sidebar">
+      <a class="brand" href="#" aria-label="DARK MUSCLE"><span class="brand-symbol">DM<span>.</span></span><span class="brand-name">DARK MUSCLE<small>UNIVERSE</small></span></a>
+      <div class="side-label">WORKSPACE</div>
+      <nav class="main-nav">
+        <button class="nav-link active" data-page="overview"><span>◫</span> Resumen</button>
+        <button class="nav-link" data-page="training"><span>▤</span> Entrenamientos</button>
+        <button class="nav-link" data-page="progress"><span>⌁</span> Mi progreso</button>
+        <button class="nav-link" data-page="routines"><span>▦</span> Rutinas</button>
+      </nav>
+      <div class="sidebar-bottom">
+        <div class="side-status"><i></i><div>UNIVERSE STATUS<small>Tu evolución, en marcha</small></div></div>
+        <button class="nav-link logout" id="logoutBtn"><span>↪</span> Cerrar sesión</button>
+        <div class="side-version">DARK MUSCLE © 2026 <span>V 0.1.0</span></div>
+      </div>
+    </aside>
+
+    <main class="main-content">
+      <header class="topbar">
+        <button class="mobile-menu" id="mobileMenu" aria-label="Abrir menú">☰</button>
+        <div class="breadcrumb">DARK MUSCLE <span>/</span> <b id="crumb">RESUMEN</b></div>
+        <div class="top-user"><div class="avatar" id="avatar">A</div><div><b id="topName">ATHLETE</b><small>ATHLETE ACCOUNT</small></div></div>
+      </header>
+
+      <section class="page active" id="page-overview">
+        <div class="welcome-row">
+          <div><p class="eyebrow">YOUR PERSONAL PERFORMANCE HUB</p><h1>BUENAS, <span id="welcomeName">ATLETA</span><span class="red-dot">.</span></h1><p class="muted">Cada sesión cuenta. Sigue construyendo.</p></div>
+          <div class="date-chip" id="todayDate"></div>
+        </div>
+        <div class="hero-card">
+          <div class="hero-content"><p class="eyebrow">THE ONLY COMPETITION IS YOU</p><h2>NO SHORTCUTS.<br><span>JUST WORK.</span></h2><p>La constancia convierte objetivos en resultados.</p><button class="btn btn-primary" data-go="training">REGISTRAR ENTRENAMIENTO <span>↗</span></button></div>
+          <div class="hero-watermark">DM<span>.</span></div>
+          <div class="hero-index">01 — PERFORMANCE</div>
+        </div>
+        <div class="section-heading"><div><p class="eyebrow">YOUR NUMBERS</p><h2>PANEL DE CONTROL</h2></div><span class="live-label"><i></i> ACTUALIZADO</span></div>
+        <div class="stats-grid">
+          <article class="stat-card"><div class="stat-top"><span>PESO ACTUAL</span><b>01</b></div><strong id="statWeight">— <small>kg</small></strong><p id="weightChange">Añade tu primer registro</p></article>
+          <article class="stat-card"><div class="stat-top"><span>ENTRENAMIENTOS</span><b>02</b></div><strong id="statWorkouts">0</strong><p>Sesiones registradas</p></article>
+          <article class="stat-card"><div class="stat-top"><span>CINTURA</span><b>03</b></div><strong id="statWaist">— <small>cm</small></strong><p>Última medida guardada</p></article>
+          <article class="stat-card accent-stat"><div class="stat-top"><span>RACHA ACTUAL</span><b>04</b></div><strong id="statStreak">0 <small>días</small></strong><p>Días con actividad reciente</p></article>
+        </div>
+        <div class="dashboard-grid">
+          <article class="panel progress-panel"><div class="panel-heading"><div><p class="eyebrow">BODY TRACKER</p><h3>EVOLUCIÓN DEL PESO</h3></div><button class="text-btn" data-go="progress">VER PROGRESO ↗</button></div><div id="weightChart" class="chart-area"><div class="empty-state">Todavía no hay datos.<br><button class="text-btn" data-go="progress">Añade tu primer peso ↗</button></div></div></article>
+          <article class="panel quick-panel"><div class="panel-heading"><div><p class="eyebrow">QUICK ACCESS</p><h3>ACCESO RÁPIDO</h3></div></div><button class="quick-action" data-go="training"><span class="quick-icon">＋</span><span><b>Registrar sesión</b><small>Guarda tu entrenamiento</small></span><i>↗</i></button><button class="quick-action" data-go="progress"><span class="quick-icon">⌁</span><span><b>Añadir medidas</b><small>Controla tu evolución</small></span><i>↗</i></button><button class="quick-action" data-go="routines"><span class="quick-icon">▦</span><span><b>Ver mis rutinas</b><small>Organiza tu semana</small></span><i>↗</i></button></article>
+        </div>
+        <footer class="footer">DARK MUSCLE UNIVERSE <span>DISCIPLINE BUILDS EVERYTHING.</span></footer>
+      </section>
+
+      <section class="page" id="page-training">
+        <div class="page-heading"><div><p class="eyebrow">LOG YOUR WORK</p><h1>ENTRENAMIENTOS<span class="red-dot">.</span></h1><p class="muted">Registra tus sesiones y construye tu historial.</p></div></div>
+        <div class="content-grid">
+          <article class="panel form-panel"><p class="eyebrow">NEW SESSION</p><h3>REGISTRAR SESIÓN</h3><form id="workoutForm" class="stack-form"><label>Nombre de la sesión<input id="workoutName" placeholder="Ej. Espalda + bíceps" required></label><div class="form-two"><label>Fecha<input id="workoutDate" type="date" required></label><label>Duración (min)<input id="workoutDuration" type="number" min="1" max="600" placeholder="60"></label></div><label>Notas<textarea id="workoutNotes" rows="4" placeholder="Ejercicios, cargas, sensaciones..."></textarea></label><button class="btn btn-primary" type="submit">GUARDAR SESIÓN ↗</button></form></article>
+          <article class="panel history-panel"><div class="panel-heading"><div><p class="eyebrow">TRAINING HISTORY</p><h3>HISTORIAL</h3></div><span class="count-pill" id="workoutCount">0 SESIONES</span></div><div id="workoutList" class="list-stack"><div class="empty-state">Tus sesiones aparecerán aquí.</div></div></article>
+        </div>
+      </section>
+
+      <section class="page" id="page-progress">
+        <div class="page-heading"><div><p class="eyebrow">MEASURE WHAT MATTERS</p><h1>MI PROGRESO<span class="red-dot">.</span></h1><p class="muted">Tu físico, tus datos, tu evolución.</p></div></div>
+        <div class="content-grid progress-grid">
+          <article class="panel form-panel"><p class="eyebrow">BODY METRICS</p><h3>NUEVO REGISTRO</h3><form id="metricsForm" class="stack-form"><label>Fecha<input id="metricDate" type="date" required></label><div class="form-two"><label>Peso (kg)<input id="metricWeight" type="number" step="0.1" min="20" max="400" placeholder="81.4"></label><label>Cintura (cm)<input id="metricWaist" type="number" step="0.1" min="30" max="250" placeholder="82"></label></div><div class="form-two"><label>Pecho (cm)<input id="metricChest" type="number" step="0.1" min="30" max="250" placeholder="—"></label><label> brazo (cm)<input id="metricArm" type="number" step="0.1" min="10" max="100" placeholder="—"></label></div><button class="btn btn-primary" type="submit">GUARDAR MEDIDAS ↗</button></form></article>
+          <article class="panel"><div class="panel-heading"><div><p class="eyebrow">BODY TRACKER</p><h3>EVOLUCIÓN DEL PESO</h3></div></div><div id="progressChart" class="chart-area"><div class="empty-state">Añade registros para ver tu evolución.</div></div></article>
+        </div>
+        <article class="panel table-panel"><div class="panel-heading"><div><p class="eyebrow">YOUR HISTORY</p><h3>REGISTROS ANTERIORES</h3></div></div><div class="table-wrap"><table><thead><tr><th>FECHA</th><th>PESO</th><th>CINTURA</th><th>PECHO</th><th>BRAZO</th><th></th></tr></thead><tbody id="metricsTable"><tr><td colspan="6" class="empty-cell">Todavía no hay registros.</td></tr></tbody></table></div></article>
+      </section>
+
+      <section class="page" id="page-routines">
+        <div class="page-heading"><div><p class="eyebrow">PLAN YOUR PERFORMANCE</p><h1>MIS RUTINAS<span class="red-dot">.</span></h1><p class="muted">Organiza tu entrenamiento y mantén el rumbo.</p></div></div>
+        <div class="routine-top"><article class="panel form-panel"><p class="eyebrow">CREATE YOUR SPLIT</p><h3>NUEVA RUTINA</h3><form id="routineForm" class="stack-form"><label>Nombre<input id="routineName" placeholder="Ej. Torso A" required></label><label>Grupo muscular<input id="routineMuscles" placeholder="Ej. Pecho, espalda, hombro" required></label><label>Ejercicios<textarea id="routineExercises" rows="4" placeholder="Press banca — 3×8&#10;Remo — 3×10"></textarea></label><button class="btn btn-primary" type="submit">CREAR RUTINA ↗</button></form></article><div class="routine-info"><p class="eyebrow">BUILT FOR CONSISTENCY</p><h2>PLANIFICA.<br><span>EJECUTA.</span><br>PROGRESA.</h2><p class="muted">Una buena rutina es aquella que puedes seguir, medir y mejorar.</p></div></div>
+        <div class="section-heading"><div><p class="eyebrow">YOUR TRAINING BLUEPRINT</p><h2>RUTINAS GUARDADAS</h2></div></div><div id="routineList" class="routine-list"><div class="empty-state panel">Todavía no has creado ninguna rutina.</div></div>
+      </section>
+    </main>
+  </div>
+  <div class="toast" id="toast" role="status"></div>
+  <script src="app.js"></script>
+</body>
+</html>
