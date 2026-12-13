@@ -107,6 +107,19 @@
           </article>
           <article class="panel history-panel"><div class="panel-heading"><div><p class="eyebrow">TRAINING HISTORY</p><h3>HISTORIAL</h3></div><span class="count-pill" id="workoutCount">0 SESIONES</span></div><div id="workoutList" class="list-stack"><div class="empty-state">Tus sesiones aparecerán aquí.</div></div></article>
         </div>
+        <section class="progression-section">
+          <div class="section-heading"><div><p class="eyebrow">PROGRESSION ENGINE</p><h2>ANÁLISIS DE RENDIMIENTO</h2></div><span class="count-pill">LIVE ANALYSIS</span></div>
+          <div class="progression-grid" id="progressionOverview">
+            <article class="stat-card"><div class="stat-top"><span>EJERCICIOS REGISTRADOS</span><b>01</b></div><strong id="progExerciseCount">0</strong><p>Movimientos con historial</p></article>
+            <article class="stat-card"><div class="stat-top"><span>RÉCORDS PERSONALES</span><b>02</b></div><strong id="progPrCount">0</strong><p>Mejor serie estimada</p></article>
+            <article class="stat-card accent-stat"><div class="stat-top"><span>ÚLTIMA SESIÓN</span><b>03</b></div><strong id="progLastDate">—</strong><p id="progLastName">Aún sin sesiones</p></article>
+          </div>
+          <article class="panel progression-panel">
+            <div class="panel-heading"><div><p class="eyebrow">EXERCISE INTELLIGENCE</p><h3>PROGRESO POR EJERCICIO</h3></div><span class="count-pill" id="progUpdated">ESPERANDO DATOS</span></div>
+            <div id="progressionList" class="progression-list"><div class="empty-state">Registra sesiones para desbloquear tu análisis de rendimiento.</div></div>
+            <p class="form-hint progression-note">La fuerza estimada usa la fórmula de Epley sobre cada serie registrada. Es una referencia orientativa, no una medición directa de tu 1RM. Compara sesiones con técnica y rangos de repeticiones similares.</p>
+          </article>
+        </section>
       </section>
 
       <section class="page" id="page-progress">
@@ -128,5 +141,6 @@
   <div class="toast" id="toast" role="status"></div>
   <script src="app.js?v=2"></script>
   <script src="training.js?v=2"></script>
+  <script src="progression.js?v=1"></script>
 </body>
 </html>
