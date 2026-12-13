@@ -14,13 +14,13 @@
   let exerciseCount = 0;
   const routineSelect=$("executionRoutineSelect"), daySelect=$("executionDaySelect");
   const parseTarget = value => {
-    const nums=String(value??"").match(/\\d+(?:\\.\\d+)?/g);
+    const nums=String(value??"").match(/\d+(?:\.\d+)?/g);
     return nums?.length ? Number(nums[0]) : 0;
   };
   function addSet(container, target={}) {
     const n = container.querySelectorAll("tbody tr").length + 1;
     const row = document.createElement("tr");
-    row.innerHTML = '<td class="set-number">'+n+'</td><td><input aria-label="Repeticiones" type="number" min="1" max="300" placeholder="'+safe(target.reps||"10")+'" required></td><td><input aria-label="Peso en kilos" type="number" min="0" max="1000" step="0.5" placeholder="60" required></td><td><input aria-label="RIR" type="number" min="0" max="10" step="1" placeholder="'+safe(target.rir??"2")+'"></td><td><button type="button" class="delete-btn remove-set" aria-label="Eliminar serie">×</button></td>';
+    row.innerHTML = '<td class="set-number">'+n+'</td><td><input aria-label="Repeticiones" type="number" min="1" max="300" value="'+(target.reps||"")+'" required></td><td><input aria-label="Peso en kilos" type="number" min="0" max="1000" step="0.5" placeholder="60" required></td><td><input aria-label="RIR" type="number" min="0" max="10" step="1" value="'+(target.rir??"")+'"></td><td><button type="button" class="delete-btn remove-set" aria-label="Eliminar serie">×</button></td>';
     container.querySelector("tbody").appendChild(row);
   }
   function addExercise(name="", planned=null) {
