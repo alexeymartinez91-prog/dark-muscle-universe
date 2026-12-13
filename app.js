@@ -87,11 +87,6 @@
     const workout={id:uid(),userId:data.currentUser,name:$("workoutName").value.trim(),date:$("workoutDate").value,duration:num("workoutDuration"),notes:$("workoutNotes").value.trim()};
     data.workouts.push(workout); save(); e.target.reset(); $("workoutDate").value=dateToday(); renderAll(); notify("Entrenamiento registrado.");
   });
-  $("routineForm").addEventListener("submit",e=>{
-    e.preventDefault();
-    data.routines.push({id:uid(),userId:data.currentUser,name:$("routineName").value.trim(),muscles:$("routineMuscles").value.trim(),exercises:$("routineExercises").value.trim()});
-    save(); e.target.reset(); renderAll(); notify("Rutina creada correctamente.");
-  });
   function num(id) { const v=$(id).value.trim(); return v===""?null:Number(v); }
   function removeItem(type,id) {
     data=loadData();
