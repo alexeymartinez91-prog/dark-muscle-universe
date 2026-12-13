@@ -94,8 +94,10 @@
   });
   function num(id) { const v=$(id).value.trim(); return v===""?null:Number(v); }
   function removeItem(type,id) {
+    data=loadData();
     data[type]=data[type].filter(x=>x.id!==id); save(); renderAll(); notify("Elemento eliminado.");
   }
+  window.addEventListener("darkmuscle:data-updated",()=>{data=loadData();renderAll();});
   function renderAll() { renderOverview(); renderWorkouts(); renderMetrics(); renderRoutines(); }
   function renderOverview() {
     const d=userData(), latest=d.metrics[d.metrics.length-1], previous=d.metrics[d.metrics.length-2];
