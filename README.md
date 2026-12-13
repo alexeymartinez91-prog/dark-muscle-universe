@@ -1,14 +1,24 @@
 # DARK MUSCLE UNIVERSE
 
-Aplicación fitness de DARK MUSCLE.
+Centro de control fitness con estética premium black & red.
 
-## Objetivo
-Construir una plataforma web con una experiencia premium en negro y rojo que incluya:
-- Registro e inicio de sesión.
-- Panel personal.
-- Seguimiento de peso y medidas.
-- Registro de entrenamientos y progresión.
-- Planificador de rutinas.
+## MVP 0.1.0
+- Pantalla de registro e inicio de sesión en modo demo local.
+- Dashboard con estadísticas de entrenamiento y medidas.
+- Registro de peso, cintura, pecho y brazo.
+- Historial de sesiones de entrenamiento.
+- Creador y listado de rutinas.
+- Diseño responsive para escritorio y móvil.
 
-## Estado
-Proyecto en fase inicial. La arquitectura y las funcionalidades se implementarán progresivamente.
+## Ejecutar
+Es una aplicación estática: abre `index.html` en un navegador o publícala con GitHub Pages.
+
+## Importante: modo demo
+Los perfiles y datos se guardan en `localStorage` del navegador. No existe todavía autenticación segura ni sincronización entre dispositivos. No uses una contraseña que utilices en otros servicios. La siguiente fase será conectar autenticación y base de datos real.
+
+## Estructura
+- `index.html` — estructura de la aplicación.
+- `styles.css` — identidad visual y estilos responsive.
+- `app.js` — navegación, formularios y persistencia local.
+
+DARK MUSCLE © 2026 — DISCIPLINE BUILDS EVERYTHING.
