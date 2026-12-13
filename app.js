@@ -68,7 +68,7 @@
   function showPage(page) {
     document.querySelectorAll(".page").forEach(el=>el.classList.toggle("active",el.id==="page-"+page));
     document.querySelectorAll(".nav-link[data-page]").forEach(el=>el.classList.toggle("active",el.dataset.page===page));
-    $("crumb").textContent=({overview:"RESUMEN",training:"ENTRENAMIENTOS",progress:"MI PROGRESO",routines:"RUTINAS",library:"BIBLIOTECA",analytics:"ANALYTICS",coach:"AI COACH"})[page];
+    $("crumb").textContent=({overview:"RESUMEN",training:"ENTRENAMIENTOS",progress:"MI PROGRESO",routines:"RUTINAS",library:"BIBLIOTECA",analytics:"ANALYTICS",coach:"AI COACH",intelligent:"SISTEMA INTELIGENTE"})[page];
     $("sidebar").classList.remove("open");
     window.scrollTo({top:0,behavior:"smooth"});
   }
