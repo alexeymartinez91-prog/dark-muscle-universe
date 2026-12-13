@@ -55,6 +55,7 @@
         <button class="nav-link" data-page="analytics"><span>▥</span> Analytics</button>
         <button class="nav-link" data-page="coach"><span>✦</span> AI Coach</button>
         <button class="nav-link" data-page="intelligent"><span>⌘</span> Sistema inteligente</button>
+        <button class="nav-link" data-page="adaptive"><span>↗</span> Adaptive Engine</button>
       </nav>
       <div class="sidebar-bottom">
         <div class="side-status"><i></i><div>UNIVERSE STATUS<small>Tu evolución, en marcha</small></div></div>
@@ -186,6 +187,22 @@
         </div>
         <p class="coach-disclaimer">Este primer motor utiliza reglas transparentes sobre tus registros locales; no es todavía un modelo generativo ni sustituye a un entrenador cualificado. Las recomendaciones son orientativas: interpreta el volumen junto con técnica, esfuerzo, recuperación y contexto individual.</p>
       </section>
+      <section class="page" id="page-adaptive">
+        <div class="page-heading"><div><p class="eyebrow">DARK MUSCLE · ADAPTIVE TRAINING ENGINE</p><h1>ADAPTIVE ENGINE<span class="red-dot">.</span></h1><p class="muted">Recomendaciones de progresión basadas en tus sesiones reales.</p></div><span class="count-pill">RULE-BASED ENGINE 1.0</span></div>
+        <section class="panel adaptive-hero">
+          <div><p class="eyebrow">PROGRESS WITH PURPOSE</p><h2>EL SIGUIENTE PASO.<br><span>CON DATOS.</span></h2><p class="muted">Analiza cargas, repeticiones y RIR. El sistema propone; tú decides.</p></div>
+          <div class="adaptive-action"><div class="coach-orb">↗</div><button class="btn btn-primary" type="button" id="runAdaptiveAnalysis">ANALIZAR PROGRESIONES ↗</button><span id="adaptiveUpdated">ESPERANDO ANÁLISIS</span></div>
+        </section>
+        <div class="analytics-stats adaptive-stats">
+          <article class="stat-card"><div class="stat-top"><span>SESIONES · 28 DÍAS</span><b>01</b></div><strong id="adaptiveSessions">0</strong><p>Sesiones registradas</p></article>
+          <article class="stat-card"><div class="stat-top"><span>EJERCICIOS</span><b>02</b></div><strong id="adaptiveExercises">0</strong><p>Movimientos con historial</p></article>
+          <article class="stat-card"><div class="stat-top"><span>SERIES ANALIZADAS</span><b>03</b></div><strong id="adaptiveSets">0</strong><p>Series con peso y reps</p></article>
+          <article class="stat-card accent-stat"><div class="stat-top"><span>LECTURA DEL MOTOR</span><b>04</b></div><strong>LIVE</strong><p>Reglas transparentes</p></article>
+        </div>
+        <article class="panel adaptive-summary-panel"><div class="panel-heading"><div><p class="eyebrow">NEXT BEST ACTION</p><h3>RESUMEN DE DECISIONES</h3></div><span class="count-pill">SIN CAMBIOS AUTOMÁTICOS</span></div><div id="adaptiveSummary" class="adaptive-summary">Pulsa analizar para revisar tus ejercicios.</div></article>
+        <section class="panel adaptive-results-panel"><div class="panel-heading"><div><p class="eyebrow">EXERCISE-BY-EXERCISE</p><h3>RECOMENDACIONES ADAPTATIVAS</h3></div><span class="count-pill">CARGA · REPS · RIR</span></div><div id="adaptiveExerciseList" class="adaptive-exercise-list"><div class="empty-state">Registra sesiones para desbloquear recomendaciones.</div></div></section>
+        <p class="coach-disclaimer">Motor local basado en reglas, no en un modelo generativo. El 1RM es una estimación orientativa. Una recomendación de subida solo se muestra si todas las series alcanzan el extremo superior del rango planificado y todas registran al menos 2 RIR. No sustituye la valoración de tu entrenador ni considera por sí solo dolor, técnica, sueño o recuperación.</p>
+      </section>
       <section class="page" id="page-intelligent">
         <div class="page-heading"><div><p class="eyebrow">DARK MUSCLE · INTELLIGENT TRAINING SYSTEM</p><h1>SISTEMA INTELIGENTE<span class="red-dot">.</span></h1><p class="muted">Tu planificación frente a tus entrenamientos reales. Sin inventar sesiones.</p></div><span class="count-pill">PLAN VS REALIDAD</span></div>
         <section class="panel intelligent-control-panel">
@@ -248,5 +265,6 @@
   <script src="analytics.js?v=1"></script>
   <script src="coach.js?v=2"></script>
   <script src="intelligent-system.js?v=1"></script>
+  <script src="adaptive-engine.js?v=1"></script>
 </body>
 </html>
