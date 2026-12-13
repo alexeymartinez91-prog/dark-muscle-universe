@@ -74,3 +74,35 @@
 .coach-recommendation .coach-tag{font-size:8px;letter-spacing:1px;color:#777;margin-bottom:7px}
 .coach-disclaimer{font-size:9px;color:#777;line-height:1.7;margin-top:12px}
 @media(max-width:700px){.coach-hero{grid-template-columns:1fr}.coach-action{align-items:flex-start}.coach-action .btn{width:100%}}
+
+
+/* INTELLIGENT TRAINING SYSTEM */
+.intelligent-control-panel{display:grid;grid-template-columns:1fr minmax(220px,.65fr);gap:20px;align-items:center;margin-bottom:14px}
+.intelligent-control-panel h3{font:700 22px var(--display);margin:0 0 7px}
+.intelligent-control-panel label{display:grid;gap:8px;color:#aaa;font-size:10px}
+.intelligent-control-panel select{width:100%;padding:13px;background:#151515;border:1px solid #343434;color:#fff}
+.intelligent-panel{margin-bottom:14px;min-width:0}
+.intelligent-kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+.intelligent-kpis>div{padding:13px;background:#0d0d0d;border:1px solid #292326}
+.intelligent-kpis span{display:block;color:#888;font-size:8px;letter-spacing:1px}
+.intelligent-kpis strong{display:block;font:700 25px var(--display);margin-top:7px}
+.intelligent-kpis .intelligent-percent{color:#f07884}
+.intelligent-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.intelligent-schedule,.intelligent-volume{display:grid;gap:9px}
+.intelligent-day{display:grid;grid-template-columns:1fr auto;gap:5px 12px;padding:12px;border:1px solid #30272a;background:#0e0e0e}
+.intelligent-day b,.intelligent-volume-row b{display:block;font-size:11px}
+.intelligent-day small,.intelligent-volume-row small{display:block;color:#777;font-size:9px;margin-top:5px}
+.intelligent-day>span{font-size:8px;letter-spacing:.8px;color:#999;align-self:center}
+.intelligent-day.is-done{border-color:#4b3034}
+.intelligent-day.is-done>span{color:#83c99a}
+.intelligent-day.is-pending>span{color:#ff858e}
+.intelligent-day-detail{grid-column:1/-1}
+.intelligent-volume-row{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:12px 0;border-top:1px solid var(--line)}
+.intelligent-volume-row:first-child{border-top:0}
+.intelligent-volume-row>strong{font:700 10px var(--display);color:#e98a94;white-space:nowrap}
+.intelligent-insights{font-size:11px;line-height:1.75;color:#aaa}
+.intelligent-insights p{margin:8px 0}
+.intelligent-insights p:first-child{margin-top:0}
+.intelligent-insights b{color:#f18a94}
+@media(max-width:850px){.intelligent-grid{grid-template-columns:1fr}.intelligent-kpis{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:600px){.intelligent-control-panel{grid-template-columns:1fr}.intelligent-kpis{gap:7px}.intelligent-kpis>div{padding:10px}.intelligent-kpis strong{font-size:21px}}
