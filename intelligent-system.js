@@ -54,9 +54,9 @@
       const date=addDays(weekStart,dayIndex[d.key]??0),isDone=completed.has(d.key),isPast=key(date)<todayKey;
       const status=isDone?"COMPLETADO":isPast?"PENDIENTE":key(date)===todayKey?"HOY":"PRÓXIMO";
       const cls=isDone?"is-done":isPast?"is-pending":"";
-      const session=workouts.find(w=>w.plannedDayKey===d.key);
-      const actualCount=session?(session.exercises||[]).reduce((n,e)=>n+validSets(e),0):0;
-      return '<div class="intelligent-day '+cls+'"><div><b>'+safe(d.label)+'</b><small>'+fmt(date)+' · '+d.exercises.length+' ejercicios · '+d.exercises.reduce((n,e)=>n+(Number(e.sets)||0),0)+' series previstas</small></div><span>'+status+'</span><small class="intelligent-day-detail">'+(isDone?actualCount+' series registradas'+(workouts.filter(w=>w.plannedDayKey===d.key).length>1?' · '+workouts.filter(w=>w.plannedDayKey===d.key).length+' sesiones':''):isPast?'No hay sesión vinculada a este día':key(date)===todayKey?'Registra la sesión de hoy si la completas':'Día todavía no llegado')+'</small></div>';
+      const daySessions=workouts.filter(w=>w.plannedDayKey===d.key);
+      const actualCount=daySessions.reduce((total,session)=>(session.exercises||[]).reduce((n,e)=>n+validSets(e),total),0);
+      return '<div class="intelligent-day '+cls+'"><div><b>'+safe(d.label)+'</b><small>'+fmt(date)+' · '+d.exercises.length+' ejercicios · '+d.exercises.reduce((n,e)=>n+(Number(e.sets)||0),0)+' series previstas</small></div><span>'+status+'</span><small class="intelligent-day-detail">'+(isDone?actualCount+' series registradas'+(daySessions.length>1?' · '+daySessions.length+' sesiones':''):isPast?'No hay sesión vinculada a este día':key(date)===todayKey?'Registra la sesión de hoy si la completas':'Día todavía no llegado')+'</small></div>';
     }).join("");
     const plannedByMuscle=new Map(),actualByMuscle=new Map();
     days.forEach(d=>{
