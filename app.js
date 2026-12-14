@@ -39,20 +39,122 @@
     $("authError").textContent = "";
   }
   $("toggleAuth").addEventListener("click",()=>setAuthMode("register"));
-  $("authForm").addEventListener("submit",e=>{
+
+  function getSupabase() {
+    if (!window.dmSupabase) throw new Error("No se ha podido conectar con Supabase. Recarga la página e inténtalo de nuevo.");
+    return window.dmSupabase;
+  }
+
+  async function migrateLegacyData(authUser, displayName) {
+    const email = (authUser.email || "").toLowerCase();
+    const legacyUser = data.users.find(u => (u.email || "").toLowerCase() === email);
+    const legacyId = legacyUser?.id;
+    const userId = authUser.id;
+    const name = displayName || legacyUser?.name || authUser.user_metadata?.display_name || email.split("@")[0];
+
+    const profileResult = await getSupabase().from("dm_profiles")
+      .upsert({ id: userId, display_name: name }, { onConflict: "id" });
+    if (profileResult.error) throw profileResult.error;
+
+    if (legacyId) {
+      const metrics = data.metrics.filter(x => x.userId === legacyId);
+      const routines = data.routines.filter(x => x.userId === legacyId);
+      const workouts = data.workouts.filter(x => x.userId === legacyId);
+
+      if (metrics.length) {
+        const rows = metrics.map(x => ({
+          user_id: userId, legacy_id: String(x.id), recorded_on: x.date,
+          weight: x.weight ?? null, waist: x.waist ?? null, chest: x.chest ?? null,
+          arm: x.arm ?? null, payload: x
+        }));
+        const result = await getSupabase().from("dm_metrics")
+          .upsert(rows, { onConflict: "user_id,legacy_id" }).select("legacy_id");
+        if (result.error) throw result.error;
+        if ((result.data || []).length !== rows.length) throw new Error("No se pudo verificar la migración de todas las medidas.");
+      }
+
+      if (routines.length) {
+        const rows = routines.map(x => ({
+          user_id: userId, legacy_id: String(x.id), name: x.name || "Mi rutina",
+          goal: x.goal || "", days: x.days || [],
+          created_at: x.createdAt || new Date().toISOString(),
+          updated_at: new Date().toISOString(), payload: x
+        }));
+        const result = await getSupabase().from("dm_routines")
+          .upsert(rows, { onConflict: "user_id,legacy_id" }).select("legacy_id");
+        if (result.error) throw result.error;
+        if ((result.data || []).length !== rows.length) throw new Error("No se pudo verificar la migración de todas las rutinas.");
+      }
+
+      if (workouts.length) {
+        const rows = workouts.map(x => ({
+          user_id: userId, legacy_id: String(x.id), performed_on: x.date,
+          title: x.name || "Entrenamiento", duration_minutes: x.duration ?? null,
+          workout_type: x.type || "", notes: x.notes || "",
+          routine_legacy_id: x.routineId ? String(x.routineId) : null,
+          planned_day_key: x.plannedDayKey || null, exercises: x.exercises || [],
+          payload: x
+        }));
+        const result = await getSupabase().from("dm_workouts")
+          .upsert(rows, { onConflict: "user_id,legacy_id" }).select("legacy_id");
+        if (result.error) throw result.error;
+        if ((result.data || []).length !== rows.length) throw new Error("No se pudo verificar la migración de todos los entrenamientos.");
+      }
+
+      // Solo remapea el almacenamiento local después de confirmar todas las escrituras remotas.
+      for (const key of ["metrics", "routines", "workouts"]) {
+        data[key].forEach(item => { if (item.userId === legacyId) item.userId = userId; });
+      }
+      data.users = data.users.filter(u => u.id !== legacyId);
+    }
+
+    let localUser = data.users.find(u => u.id === userId);
+    if (!localUser) {
+      localUser = { id: userId, name, email };
+      data.users.push(localUser);
+    } else {
+      localUser.name = name;
+      localUser.email = email;
+      delete localUser.password;
+    }
+    data.currentUser = userId;
+    save();
+    return localUser;
+  }
+
+  $("authForm").addEventListener("submit", async e => {
     e.preventDefault();
     const email = $("emailInput").value.trim().toLowerCase();
     const password = $("passwordInput").value;
     const name = $("nameInput").value.trim();
-    if (authMode === "register") {
-      if (!name) return $("authError").textContent = "Escribe tu nombre.";
-      if (data.users.some(u=>u.email===email)) return $("authError").textContent = "Ya existe una cuenta con ese correo.";
-      const user = {id:uid(),name,email,password};
-      data.users.push(user); data.currentUser=user.id; save(); enterApp();
-    } else {
-      const user = data.users.find(u=>u.email===email && u.password===password);
-      if (!user) return $("authError").textContent = "Correo o contraseña incorrectos.";
-      data.currentUser=user.id; save(); enterApp();
+    const submit = $("authSubmit");
+    submit.disabled = true;
+    $("authError").textContent = "Conectando con DARK MUSCLE...";
+    try {
+      const supabase = getSupabase();
+      if (authMode === "register") {
+        if (!name) throw new Error("Escribe tu nombre.");
+        const { data: result, error } = await supabase.auth.signUp({
+          email, password, options: { data: { display_name: name } }
+        });
+        if (error) throw error;
+        if (!result.session) {
+          $("authError").textContent = "Cuenta creada. Revisa tu correo para confirmar la dirección y después inicia sesión. Tus datos locales siguen guardados.";
+          return;
+        }
+        await migrateLegacyData(result.user, name);
+        enterApp();
+      } else {
+        const { data: result, error } = await supabase.auth.signInWithPassword({ email, password });
+        if (error) throw error;
+        await migrateLegacyData(result.user);
+        enterApp();
+      }
+    } catch (error) {
+      console.error("[DARK MUSCLE] Auth error:", error);
+      $("authError").textContent = error.message || "No se pudo completar la operación. Inténtalo de nuevo.";
+    } finally {
+      submit.disabled = false;
     }
   });
   function enterApp() {
@@ -64,7 +166,13 @@
     if ($("workoutDate")) $("workoutDate").value=dateToday(); $("metricDate").value=dateToday();
     renderAll(); window.dispatchEvent(new Event("darkmuscle:data-updated")); showPage("overview");
   }
-  $("logoutBtn").addEventListener("click",()=>{data.currentUser=null;save();$("appView").classList.add("hidden");$("authView").classList.remove("hidden");$("passwordInput").value="";});
+  $("logoutBtn").addEventListener("click", async () => {
+    try { if (window.dmSupabase) await window.dmSupabase.auth.signOut(); }
+    catch (error) { console.error("[DARK MUSCLE] Sign-out error:", error); }
+    data.currentUser = null; save();
+    $("appView").classList.add("hidden"); $("authView").classList.remove("hidden");
+    $("passwordInput").value = "";
+  });
   function showPage(page) {
     document.querySelectorAll(".page").forEach(el=>el.classList.toggle("active",el.id==="page-"+page));
     document.querySelectorAll(".nav-link[data-page]").forEach(el=>el.classList.toggle("active",el.dataset.page===page));
@@ -136,5 +244,25 @@
     const total=$("routineTotal"); if(total) total.textContent=d.routines.length+" PROGRAMAS";
   }
   document.addEventListener("click",e=>{const btn=e.target.closest("[data-remove]");if(btn)removeItem(btn.dataset.remove,btn.dataset.id);});
-  if(data.currentUser && currentUser()) enterApp();
+  async function restoreSupabaseSession() {
+    try {
+      const { data: result, error } = await getSupabase().auth.getSession();
+      if (error) throw error;
+      if (result.session?.user) {
+        await migrateLegacyData(result.session.user);
+        enterApp();
+      } else {
+        data.currentUser = null;
+        save();
+        $("appView").classList.add("hidden");
+        $("authView").classList.remove("hidden");
+      }
+    } catch (error) {
+      console.error("[DARK MUSCLE] Session restore error:", error);
+      $("authError").textContent = "No se pudo restaurar la sesión. Comprueba tu conexión e inicia sesión de nuevo. Tus datos locales siguen guardados.";
+      $("appView").classList.add("hidden");
+      $("authView").classList.remove("hidden");
+    }
+  }
+  restoreSupabaseSession();
 })();
