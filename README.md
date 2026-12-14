@@ -88,3 +88,19 @@ No introducir nunca la clave `service_role` en archivos del frontend ni en el re
 - Se muestra un indicador discreto del estado de conexión y del número de operaciones pendientes.
 - La cola solo confirma una operación cuando Supabase responde sin error; si falla, conserva el elemento para un nuevo intento.
 - Esta fase no incluye todavía apertura completa sin conexión (PWA/service worker), ni garantiza que todos los módulos auxiliares estén disponibles offline. La prueba funcional de cola está pendiente tras el despliegue.
+
+## Fase 16 · PWA y caché offline inicial
+
+- Se añade `manifest.webmanifest` para permitir instalar DARK MUSCLE como aplicación cuando el navegador lo admita.
+- Se añade `sw.js` para precargar el shell de la aplicación (HTML, CSS, módulos JS, manifiesto e icono).
+- El Service Worker sirve los recursos locales desde caché y mantiene una copia de dependencias estáticas externas (Supabase JS desde jsDelivr y fuentes) después de una carga online correcta.
+- Las peticiones a la API de Supabase (`*.supabase.co`) no se almacenan en caché: los datos privados siguen dependiendo de la sesión, RLS y de la cola de sincronización.
+- Se registra el Service Worker al terminar la carga de la página.
+
+### Límites y prueba pendiente
+
+- La primera instalación y la primera carga del shell requieren conexión.
+- El modo offline permite abrir la interfaz previamente almacenada; no garantiza que el inicio de sesión, consultas remotas, importación wger ni contenido que nunca se haya cargado funcionen sin red.
+- La cola offline de entrenamientos, rutinas y medidas sigue siendo la encargada de conservar y enviar cambios pendientes.
+- Esta implementación inicial debe probarse en el navegador real: cargar online, comprobar que el Service Worker queda activo, cerrar/abrir y después activar modo offline.
+- No se borra `localStorage`, IndexedDB ni la base de datos Supabase al actualizar la caché.
