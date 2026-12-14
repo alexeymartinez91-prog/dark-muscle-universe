@@ -108,6 +108,28 @@
       data.users = data.users.filter(u => u.id !== legacyId);
     }
 
+    // Descarga la copia cloud de las rutinas para recuperar cambios al iniciar sesión en otro dispositivo.
+    const remoteRoutinesResult = await getSupabase().from("dm_routines").select("*").eq("user_id", userId);
+    if (remoteRoutinesResult.error) throw remoteRoutinesResult.error;
+    const remoteRoutines = (remoteRoutinesResult.data || []).filter(row => row.legacy_id).map(row => {
+      const payload = row.payload && typeof row.payload === "object" ? row.payload : {};
+      return {
+        ...payload,
+        id: String(row.legacy_id),
+        userId,
+        name: row.name || payload.name || "Mi rutina",
+        goal: row.goal || payload.goal || "",
+        days: Array.isArray(row.days) ? row.days : (payload.days || []),
+        createdAt: row.created_at || payload.createdAt || new Date().toISOString(),
+        cloudSynced: true
+      };
+    });
+    const remoteIds = new Set(remoteRoutines.map(r => r.id));
+    data.routines = [
+      ...data.routines.filter(r => r.userId !== userId || !remoteIds.has(String(r.id))),
+      ...remoteRoutines
+    ];
+
     let localUser = data.users.find(u => u.id === userId);
     if (!localUser) {
       localUser = { id: userId, name, email };
@@ -196,9 +218,20 @@
     data.workouts.push(workout); save(); e.target.reset(); $("workoutDate").value=dateToday(); renderAll(); notify("Entrenamiento registrado.");
   });
   function num(id) { const v=$(id).value.trim(); return v===""?null:Number(v); }
-  function removeItem(type,id) {
+  async function removeItem(type,id) {
     data=loadData();
-    data[type]=data[type].filter(x=>x.id!==id); save(); renderAll(); notify("Elemento eliminado.");
+    if (type === "routines") {
+      const routine=data.routines.find(x=>String(x.id)===String(id)&&x.userId===data.currentUser);
+      if (routine && window.dmDeleteRoutine) {
+        try { await window.dmDeleteRoutine(id,data.currentUser); }
+        catch(error) {
+          console.error("[DARK MUSCLE] Routine delete sync error:",error);
+          notify("No se eliminó: no se pudo confirmar el cambio en la nube.");
+          return;
+        }
+      }
+    }
+    data[type]=data[type].filter(x=>String(x.id)!==String(id)); save(); renderAll(); notify("Elemento eliminado.");
   }
   window.addEventListener("darkmuscle:data-updated",()=>{data=loadData();renderAll();});
   function renderAll() { renderOverview(); renderWorkouts(); renderMetrics(); renderRoutines(); }
