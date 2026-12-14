@@ -77,3 +77,14 @@ No introducir nunca la clave `service_role` en archivos del frontend ni en el re
 - Se añade recuperación degradada: si Supabase falla después de validar la sesión, la app permite entrar con la copia local de ese dispositivo y muestra un aviso. No convierte los datos locales en datos sincronizados; los cambios hechos sin conexión deberán sincronizarse cuando se implemente/reintente una cola de pendientes.
 - La sincronización entre dispositivos se realiza al restaurar/iniciar sesión o recargar la app; no es sincronización instantánea en tiempo real.
 - Auditoría estática del repositorio; no sustituye una prueba de penetración ni una revisión de la configuración real del panel Supabase.
+
+
+## Fase 15.1 · Offline Queue Engine (primera implementación)
+
+- Se incorpora una cola persistente en `localStorage` para cambios pendientes de entrenamientos, rutinas y medidas.
+- Los cambios se guardan primero en el dispositivo y se encolan si la escritura remota falla.
+- La cola conserva operaciones de alta/actualización y borrado, deduplicadas por tabla, usuario e identificador heredado.
+- Al recuperar conexión, al restaurar el cliente Supabase y al iniciar la app, el motor intenta enviar los cambios pendientes del usuario autenticado.
+- Se muestra un indicador discreto del estado de conexión y del número de operaciones pendientes.
+- La cola solo confirma una operación cuando Supabase responde sin error; si falla, conserva el elemento para un nuevo intento.
+- Esta fase no incluye todavía apertura completa sin conexión (PWA/service worker), ni garantiza que todos los módulos auxiliares estén disponibles offline. La prueba funcional de cola está pendiente tras el despliegue.
