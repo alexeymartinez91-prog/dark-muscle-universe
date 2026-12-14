@@ -101,7 +101,7 @@
     const pct=planned.length?Math.round(done/planned.length*100):0;
     box.innerHTML='<div class="compliance-summary"><div><span>ESTA SEMANA</span><strong>'+done+' / '+planned.length+' DÍAS</strong></div><div class="compliance-percent">'+pct+'%</div></div><div class="compliance-track"><i style="width:'+pct+'%"></i></div><div class="compliance-days">'+planned.map(d=>'<span class="'+(completed.has(d.key)?'is-done':'')+'">'+safe(d.label)+(completed.has(d.key)?' ✓':'')+'</span>').join("")+'</div><p class="form-hint">Semana '+week.start.split("-").reverse().join("/")+' – '+week.end.split("-").reverse().join("/")+'. Se cuentan los días registrados desde este programa.</p>';
   }
-  form.addEventListener("submit",e=>{
+  form.addEventListener("submit",async e=>{
     e.preventDefault();
     const exercises=[...document.querySelectorAll(".exercise-card")].map(card=>{
       let planned=null;try{planned=card.dataset.planned?JSON.parse(card.dataset.planned):null;}catch{}
@@ -126,7 +126,37 @@
       volume:exercises.reduce((sum,x)=>sum+x.sets.reduce((s,set)=>s+set.reps*set.weight,0),0)
     };
     data.workouts.push(workout); write(data);
-    alert("Entrenamiento guardado: "+workout.totalSets+" series registradas.");
+
+    // Guardado local inmediato como respaldo; después se confirma la copia en Supabase.
+    let cloudMessage="";
+    try {
+      if (!window.dmSupabase) throw new Error("Supabase no está disponible.");
+      const cloudRow={
+        user_id:data.currentUser,
+        legacy_id:String(workout.id),
+        performed_on:workout.date,
+        title:workout.name||"Entrenamiento",
+        duration_minutes:workout.duration,
+        workout_type:workout.type||"",
+        notes:workout.notes||"",
+        routine_legacy_id:workout.routineId?String(workout.routineId):null,
+        planned_day_key:workout.plannedDayKey||null,
+        exercises:workout.exercises,
+        payload:workout
+      };
+      const {error}=await window.dmSupabase.from("dm_workouts")
+        .upsert(cloudRow,{onConflict:"user_id,legacy_id"});
+      if(error) throw error;
+      const saved=read();
+      const local=saved.workouts?.find(x=>x.id===workout.id);
+      if(local){local.cloudSynced=true;write(saved);}
+      cloudMessage=" y sincronizado con la nube";
+    } catch(error) {
+      console.error("[DARK MUSCLE] Workout cloud sync error:",error);
+      cloudMessage=". Se ha conservado en este navegador, pero no se pudo sincronizar con la nube: "+(error.message||"error desconocido");
+    }
+
+    alert("Entrenamiento guardado"+cloudMessage+". "+workout.totalSets+" series registradas.");
     location.reload();
   });
   function enhanceHistory() {
