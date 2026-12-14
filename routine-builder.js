@@ -68,6 +68,8 @@
       cloudMessage=" Sincronizado con Supabase.";
     } catch(error) {
       console.error("[DARK MUSCLE] Routine sync error:",error);
+      try { window.dmQueueRoutine?.(routine); cloudMessage=" Guardado localmente; añadido a la cola de sincronización."; }
+      catch(queueError) { cloudMessage=" Guardado localmente; no se pudo registrar en la cola."; }
     }
     form.reset();renderDays();
     window.dispatchEvent(new Event("darkmuscle:data-updated"));
