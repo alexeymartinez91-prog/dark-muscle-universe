@@ -37,7 +37,7 @@
     if(e.target.closest(".add-day-exercise"))card.querySelector(".day-exercise-list").appendChild(exerciseRow());
     if(e.target.closest(".remove-exercise-row"))e.target.closest(".day-exercise-row").remove();
   });
-  form.addEventListener("submit",e=>{
+  form.addEventListener("submit",async e=>{
     e.preventDefault();
     const plannedDays=[...builder.querySelectorAll(".day-builder-card")].map(card=>{
       const active=card.querySelector(".day-enabled").checked;
@@ -55,10 +55,22 @@
     const active=plannedDays.filter(d=>d.exercises.length);
     if(!active.length){alert("Activa al menos un día y añade un ejercicio.");return;}
     const data=read();data.routines=Array.isArray(data.routines)?data.routines:[];
-    data.routines.push({id:uid(),userId:data.currentUser,name:$("advancedRoutineName").value.trim(),goal:$("advancedRoutineGoal").value,createdAt:new Date().toISOString(),days:plannedDays});
+    const routine={id:uid(),userId:data.currentUser,name:$("advancedRoutineName").value.trim(),goal:$("advancedRoutineGoal").value,createdAt:new Date().toISOString(),days:plannedDays};
+    data.routines.push(routine);
     write(data);
+    let cloudMessage=" Guardado localmente; pendiente de sincronización.";
+    try {
+      if (!window.dmSyncRoutine) throw new Error("El módulo de sincronización no está disponible.");
+      await window.dmSyncRoutine(routine);
+      routine.cloudSynced=true;
+      const latest=read();const saved=latest.routines?.find(x=>x.id===routine.id);
+      if(saved){saved.cloudSynced=true;write(latest);}
+      cloudMessage=" Sincronizado con Supabase.";
+    } catch(error) {
+      console.error("[DARK MUSCLE] Routine sync error:",error);
+    }
     form.reset();renderDays();
     window.dispatchEvent(new Event("darkmuscle:data-updated"));
-    const toast=$("toast");if(toast){toast.textContent="Plan semanal guardado correctamente.";toast.classList.add("show");setTimeout(()=>toast.classList.remove("show"),2600);}
+    const toast=$("toast");if(toast){toast.textContent="Plan semanal guardado."+cloudMessage;toast.classList.add("show");setTimeout(()=>toast.classList.remove("show"),3200);}
   });
 })();
