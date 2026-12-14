@@ -55,6 +55,36 @@
     return true;
   };
 
+
+  // Body metric sync helpers. Local storage remains the immediate backup.
+  window.dmSyncMetric = async metric => {
+    if (!window.dmSupabase) throw new Error("Supabase no está disponible.");
+    const { data: sessionData, error: sessionError } = await window.dmSupabase.auth.getSession();
+    if (sessionError) throw sessionError;
+    const userId = sessionData.session?.user?.id;
+    if (!userId || metric.userId !== userId) throw new Error("No hay una sesión válida para sincronizar estas medidas.");
+    const result = await window.dmSupabase.from("dm_metrics").upsert({
+      user_id: userId,
+      legacy_id: String(metric.id),
+      recorded_on: metric.date,
+      weight: metric.weight ?? null,
+      waist: metric.waist ?? null,
+      chest: metric.chest ?? null,
+      arm: metric.arm ?? null,
+      payload: metric
+    }, { onConflict: "user_id,legacy_id" });
+    if (result.error) throw result.error;
+    return true;
+  };
+
+  window.dmDeleteMetric = async (metricId, userId) => {
+    if (!window.dmSupabase) throw new Error("Supabase no está disponible.");
+    const result = await window.dmSupabase.from("dm_metrics")
+      .delete().eq("user_id", userId).eq("legacy_id", String(metricId));
+    if (result.error) throw result.error;
+    return true;
+  };
+
   window.dispatchEvent(new Event("darkmuscle:supabase-ready"));
   console.info("[DARK MUSCLE] Supabase client initialized.");
 })();
