@@ -129,6 +129,28 @@
       ...data.routines.filter(r => r.userId !== userId || !remoteIds.has(String(r.id))),
       ...remoteRoutines
     ];
+    // Descarga las medidas cloud para recuperar el historial en otros dispositivos.
+    const remoteMetricsResult = await getSupabase().from("dm_metrics").select("*").eq("user_id", userId);
+    if (remoteMetricsResult.error) throw remoteMetricsResult.error;
+    const remoteMetrics = (remoteMetricsResult.data || []).filter(row => row.legacy_id).map(row => {
+      const payload = row.payload && typeof row.payload === "object" ? row.payload : {};
+      return {
+        ...payload,
+        id: String(row.legacy_id),
+        userId,
+        date: row.recorded_on || payload.date || dateToday(),
+        weight: row.weight ?? payload.weight ?? null,
+        waist: row.waist ?? payload.waist ?? null,
+        chest: row.chest ?? payload.chest ?? null,
+        arm: row.arm ?? payload.arm ?? null,
+        cloudSynced: true
+      };
+    });
+    const remoteMetricIds = new Set(remoteMetrics.map(m => m.id));
+    data.metrics = [
+      ...data.metrics.filter(m => m.userId !== userId || !remoteMetricIds.has(String(m.id))),
+      ...remoteMetrics
+    ];
 
     let localUser = data.users.find(u => u.id === userId);
     if (!localUser) {
@@ -206,11 +228,29 @@
   document.querySelectorAll("[data-go]").forEach(btn=>btn.addEventListener("click",()=>showPage(btn.dataset.go)));
   $("mobileMenu").addEventListener("click",()=>$("sidebar").classList.toggle("open"));
 
-  $("metricsForm").addEventListener("submit",e=>{
+  $("metricsForm").addEventListener("submit",async e=>{
     e.preventDefault();
     const metric={id:uid(),userId:data.currentUser,date:$("metricDate").value,weight:num("metricWeight"),waist:num("metricWaist"),chest:num("metricChest"),arm:num("metricArm")};
     if (![metric.weight,metric.waist,metric.chest,metric.arm].some(v=>v!==null)) return notify("Introduce al menos una medida.");
-    data.metrics.push(metric); save(); e.target.reset(); $("metricDate").value=dateToday(); renderAll(); notify("Registro corporal guardado.");
+    data.metrics.push(metric); save();
+    const submit=e.target.querySelector('button[type="submit"]'); if(submit) submit.disabled=true;
+    let cloudMessage=" · guardado localmente; pendiente de sincronización";
+    try {
+      if (!window.dmSyncMetric) throw new Error("Sincronización de medidas no disponible.");
+      await window.dmSyncMetric(metric);
+      const latest=loadData();
+      const saved=latest.metrics.find(m=>String(m.id)===String(metric.id)&&m.userId===metric.userId);
+      if(saved) saved.cloudSynced=true;
+      localStorage.setItem(STORE,JSON.stringify(latest));
+      data=latest;
+      cloudMessage=" · sincronizado con Supabase";
+    } catch(error) {
+      console.error("[DARK MUSCLE] Metric sync error:",error);
+    } finally {
+      if(submit) submit.disabled=false;
+    }
+    e.target.reset(); $("metricDate").value=dateToday(); renderAll();
+    notify("Registro corporal guardado"+cloudMessage+".");
   });
   if ($("workoutForm")) $("workoutForm").addEventListener("submit",e=>{
     e.preventDefault();
@@ -226,6 +266,17 @@
         try { await window.dmDeleteRoutine(id,data.currentUser); }
         catch(error) {
           console.error("[DARK MUSCLE] Routine delete sync error:",error);
+          notify("No se eliminó: no se pudo confirmar el cambio en la nube.");
+          return;
+        }
+      }
+    }
+    if (type === "metrics") {
+      const metric=data.metrics.find(x=>String(x.id)===String(id)&&x.userId===data.currentUser);
+      if (metric && window.dmDeleteMetric) {
+        try { await window.dmDeleteMetric(id,data.currentUser); }
+        catch(error) {
+          console.error("[DARK MUSCLE] Metric delete sync error:",error);
           notify("No se eliminó: no se pudo confirmar el cambio en la nube.");
           return;
         }
