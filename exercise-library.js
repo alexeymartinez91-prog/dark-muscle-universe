@@ -135,14 +135,24 @@
     ds.disabled=!active.length;
     $("libraryAddHint").textContent=active.length?"Pulsa «Añadir al plan» en cualquier ejercicio para incorporarlo al día seleccionado.":"Guarda primero un programa semanal con al menos un día activo en Rutinas.";
   }
-  grid.addEventListener("click",e=>{
+  grid.addEventListener("click",async e=>{
     const btn=e.target.closest("[data-add-exercise]");if(!btn)return;
     const data=read(),routine=(data.routines||[]).find(r=>r.id===$("libraryRoutineSelect").value&&r.userId===data.currentUser),day=routine?.days.find(d=>d.key===$("libraryDaySelect").value);
     if(!routine||!day){$("libraryAddHint").textContent="Selecciona un programa y un día antes de añadir ejercicios.";return;}
     day.exercises=Array.isArray(day.exercises)?day.exercises:[];
     day.exercises.push({name:btn.dataset.addExercise,muscle:btn.dataset.muscle,sets:3,reps:"8-12",rir:2,rest:120});
     write(data);
-    $("libraryAddHint").textContent="Añadido: "+btn.dataset.addExercise+" → "+routine.name+" / "+day.label+".";
+    let cloudMessage=" Guardado en este dispositivo; sincronización pendiente.";
+    try {
+      if (!window.dmSyncRoutine) throw new Error("El módulo de sincronización no está disponible.");
+      await window.dmSyncRoutine(routine);
+      const latest=read();const saved=latest.routines?.find(x=>x.id===routine.id);
+      if(saved){saved.cloudSynced=true;write(latest);}
+      cloudMessage=" Sincronizado con Supabase.";
+    } catch(error) {
+      console.error("[DARK MUSCLE] Library routine sync error:",error);
+    }
+    $("libraryAddHint").textContent="Añadido: "+btn.dataset.addExercise+" → "+routine.name+" / "+day.label+"."+cloudMessage;
     window.dispatchEvent(new Event("darkmuscle:data-updated"));
   });
   [search,muscle,equipment].forEach(el=>el.addEventListener("input",render));
