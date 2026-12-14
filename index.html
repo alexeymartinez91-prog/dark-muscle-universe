@@ -62,6 +62,7 @@
         <button class="nav-link" data-page="intelligent"><span>⌘</span> Sistema inteligente</button>
         <button class="nav-link" data-page="adaptive"><span>↗</span> Adaptive Engine</button>
         <button class="nav-link" data-page="diagnostics"><span>⌁</span> Diagnóstico del sistema</button>
+        <button class="nav-link" data-page="backup"><span>⇧</span> Copias de seguridad</button>
       </nav>
       <div class="sidebar-bottom">
         <div class="side-status"><i></i><div>UNIVERSE STATUS<small>Tu evolución, en marcha</small></div></div>
@@ -273,6 +274,34 @@
         </div>
         <p class="diagnostics-footnote" id="dmDiagnosticsUpdated">El diagnóstico consulta el estado técnico. No modifica ni elimina tus datos.</p>
       </section>
+      <section class="page" id="page-backup">
+        <div class="page-heading"><div><p class="eyebrow">DATA PROTECTION & PORTABILITY</p><h1>COPIAS DE SEGURIDAD<span class="red-dot">.</span></h1><p class="muted">Protege tus entrenamientos, rutinas y evolución corporal.</p></div></div>
+        <div class="backup-grid">
+          <article class="panel backup-card">
+            <p class="eyebrow">EXPORT · JSON</p><h3>CREAR COPIA DE SEGURIDAD</h3>
+            <p>Descarga un archivo JSON con los entrenamientos, rutinas y medidas de tu cuenta. No incluye contraseñas ni tokens.</p>
+            <button class="btn btn-primary" id="dmBackupExport" type="button">DESCARGAR COPIA JSON ↗</button>
+          </article>
+          <article class="panel backup-card">
+            <p class="eyebrow">IMPORT · RESTORE</p><h3>RESTAURAR UNA COPIA</h3>
+            <p>Selecciona una copia creada desde DARK MUSCLE. Primero validaremos el archivo y te mostraremos qué contiene.</p>
+            <label class="backup-file-label" for="dmRestoreFile">ARCHIVO DE COPIA JSON</label>
+            <input id="dmRestoreFile" type="file" accept=".json,application/json">
+            <div class="backup-preview hidden" id="dmRestorePreview"></div>
+            <button class="btn btn-primary" id="dmRestoreConfirm" type="button" disabled>RESTAURAR DATOS ↗</button>
+          </article>
+        </div>
+        <article class="panel backup-safety">
+          <p class="eyebrow">RESTORE SAFETY</p><h3>PROTECCIÓN DE TUS DATOS</h3>
+          <ul>
+            <li>Solo se aceptan copias de la misma cuenta.</li>
+            <li>La importación añade registros que faltan; no sobrescribe los existentes.</li>
+            <li>El archivo se valida antes de restaurar y no contiene credenciales.</li>
+            <li>Guarda tus copias en un lugar privado y seguro. La restauración local no sustituye la sincronización con Supabase.</li>
+          </ul>
+        </article>
+        <p class="diagnostics-footnote" id="dmBackupStatus">Todavía no se ha creado ni restaurado ninguna copia en esta sesión.</p>
+      </section>
     </main>
   </div>
   <div class="toast" id="toast" role="status"></div>
@@ -288,6 +317,7 @@
   <script src="intelligent-system.js?v=1"></script>
   <script src="adaptive-engine.js?v=3"></script>
   <script src="diagnostics.js?v=1"></script>
+  <script src="backup.js?v=1"></script>
   <script>
     // Register the offline shell and check for published versions.
     if ("serviceWorker" in navigator) {
