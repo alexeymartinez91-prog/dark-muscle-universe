@@ -151,6 +151,8 @@
       cloudMessage=" Sincronizado con Supabase.";
     } catch(error) {
       console.error("[DARK MUSCLE] Library routine sync error:",error);
+      try { window.dmQueueRoutine?.(routine); cloudMessage=" Añadido a la cola de sincronización."; }
+      catch(queueError) { cloudMessage=" Guardado localmente; cola pendiente de reparar."; }
     }
     $("libraryAddHint").textContent="Añadido: "+btn.dataset.addExercise+" → "+routine.name+" / "+day.label+"."+cloudMessage;
     window.dispatchEvent(new Event("darkmuscle:data-updated"));
