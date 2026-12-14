@@ -114,3 +114,15 @@ No introducir nunca la clave `service_role` en archivos del frontend ni en el re
 - Si una actualización toma el control de una página ya abierta, se pregunta antes de recargar para evitar perder formularios o trabajo sin guardar.
 - Si el usuario aplaza la recarga, la nueva versión se aplicará al recargar o volver a abrir la aplicación.
 - Las comprobaciones requieren conexión; el contenido ya almacenado sigue disponible offline.
+
+
+## Fase 19 · Backup & Restore Engine
+
+- Se incorpora backup.js y la sección Copias de seguridad.
+- Exportación JSON por cuenta: entrenamientos, rutinas y métricas corporales.
+- El archivo no incluye contraseñas, tokens ni claves de Supabase.
+- Restauración validada: solo admite copias de la misma cuenta y versión de formato.
+- La importación añade registros que faltan y conserva sin cambios los que ya existen.
+- El archivo se valida antes de habilitar la restauración; límite de tamaño: 10 MB.
+- La restauración modifica la copia local del navegador. No sustituye una copia de Supabase ni fuerza una sincronización remota.
+- El shell PWA se versiona a dark-muscle-shell-v5 e incluye el nuevo módulo para uso offline tras su primera descarga.
