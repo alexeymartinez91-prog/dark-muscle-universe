@@ -374,40 +374,44 @@
   function num(id) { const v=$(id).value.trim(); return v===""?null:Number(v); }
   async function removeItem(type,id) {
     data=loadData();
-    if (type === "routines") {
-      const routine=data.routines.find(x=>String(x.id)===String(id)&&x.userId===data.currentUser);
-      if (routine && window.dmDeleteRoutine) {
-        try { await window.dmDeleteRoutine(id,data.currentUser); }
-        catch(error) {
-          console.error("[DARK MUSCLE] Routine delete sync error:",error);
-          try { window.dmQueueDelete?.("dm_routines",id,data.currentUser); notify("Eliminado de este dispositivo; borrado remoto pendiente."); }
-          catch(queueError) { notify("No se pudo registrar el borrado pendiente; conserva los datos y reintenta online."); return; }
-        }
+    const userId=data.currentUser;
+    const tables={workouts:"dm_workouts",routines:"dm_routines",metrics:"dm_metrics"};
+    const deleteHelpers={workouts:window.dmDeleteWorkout,routines:window.dmDeleteRoutine,metrics:window.dmDeleteMetric};
+    if (!userId || !Object.prototype.hasOwnProperty.call(tables,type) || !Array.isArray(data[type])) {
+      notify("No se pudo identificar el registro de tu cuenta.");
+      return;
+    }
+    const ownedRecord=data[type].find(x=>String(x.id)===String(id)&&x.userId===userId);
+    if (!ownedRecord) {
+      notify("No se encontró ese elemento en tu cuenta.");
+      return;
+    }
+    let cloudPending=false;
+    try {
+      if (typeof deleteHelpers[type] === "function") {
+        await deleteHelpers[type](id,userId);
+      } else if (typeof window.dmQueueDelete === "function") {
+        window.dmQueueDelete(tables[type],id,userId);
+        cloudPending=true;
+      } else {
+        throw new Error("No hay un método seguro de borrado disponible.");
+      }
+    } catch(error) {
+      console.error("[DARK MUSCLE] Scoped delete sync error:",error);
+      try {
+        if (typeof window.dmQueueDelete !== "function") throw new Error("La cola de borrado no está disponible.");
+        window.dmQueueDelete(tables[type],id,userId);
+        cloudPending=true;
+      } catch(queueError) {
+        notify("No se pudo confirmar ni poner en cola el borrado. El registro se conserva.");
+        return;
       }
     }
-    if (type === "metrics") {
-      const metric=data.metrics.find(x=>String(x.id)===String(id)&&x.userId===data.currentUser);
-      if (metric && window.dmDeleteMetric) {
-        try { await window.dmDeleteMetric(id,data.currentUser); }
-        catch(error) {
-          console.error("[DARK MUSCLE] Metric delete sync error:",error);
-          try { window.dmQueueDelete?.("dm_metrics",id,data.currentUser); notify("Eliminado de este dispositivo; borrado remoto pendiente."); }
-          catch(queueError) { notify("No se pudo registrar el borrado pendiente; conserva los datos y reintenta online."); return; }
-        }
-      }
-    }
-    if (type === "workouts") {
-      const workout=data.workouts.find(x=>String(x.id)===String(id)&&x.userId===data.currentUser);
-      if (workout && window.dmDeleteWorkout) {
-        try { await window.dmDeleteWorkout(id,data.currentUser); }
-        catch(error) {
-          console.error("[DARK MUSCLE] Workout delete sync error:",error);
-          try { window.dmQueueDelete?.("dm_workouts",id,data.currentUser); notify("Eliminado de este dispositivo; borrado remoto pendiente."); }
-          catch(queueError) { notify("No se pudo registrar el borrado pendiente; conserva los datos y reintenta online."); return; }
-        }
-      }
-    }
-    data[type]=data[type].filter(x=>String(x.id)!==String(id)); save(); renderAll(); notify("Elemento eliminado.");
+    data=loadData();
+    data[type]=(Array.isArray(data[type])?data[type]:[]).filter(x=>!(String(x.id)===String(id)&&x.userId===userId));
+    save();
+    renderAll();
+    notify(cloudPending?"Eliminado de este dispositivo; borrado remoto pendiente.":"Elemento eliminado.");
   }
   window.addEventListener("darkmuscle:data-updated",()=>{data=loadData();renderAll();});
   function renderAll() { renderOverview(); renderWorkouts(); renderMetrics(); renderRoutines(); }
