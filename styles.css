@@ -167,3 +167,20 @@
 .diagnostic-card{min-height:145px}.diagnostic-card h3{font:700 22px var(--display);margin:0 0 12px}.diagnostic-card p{color:#aaa;font-size:11px;line-height:1.7;margin:0}.diagnostic-card .diagnostic-state{display:inline-flex;align-items:center;gap:7px;margin:0 0 12px;font-size:9px;font-weight:800;letter-spacing:1px;text-transform:uppercase}.diagnostic-state::before{content:"";width:7px;height:7px;border-radius:50%;background:currentColor}.diagnostic-state.ok{color:#58bd78}.diagnostic-state.warn{color:#e2a63b}.diagnostic-state.bad{color:#ff6571}.diagnostics-footnote{font-size:10px;color:#777;margin-top:16px;line-height:1.7}
 @media(max-width:900px){.diagnostics-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:560px){.diagnostics-grid{grid-template-columns:1fr}.page-heading:has(#dmDiagnosticsRefresh){align-items:flex-start;gap:15px;flex-direction:column}}
+
+
+/* DARK MUSCLE · BACKUP & RESTORE */
+.backup-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin-bottom:14px}
+.backup-card{display:flex;flex-direction:column;align-items:flex-start;gap:12px;min-width:0}
+.backup-card h3,.backup-safety h3{font:700 24px var(--display);margin:0}
+.backup-card>p:not(.eyebrow){font-size:11px;line-height:1.75;color:#aaa;min-height:58px;margin:0}
+.backup-card .btn{margin-top:auto}
+.backup-file-label{font-size:9px;font-weight:800;letter-spacing:1px;color:#aaa}
+.backup-card input[type=file]{width:100%;padding:12px;background:#0d0d0d;border:1px solid #303030;color:#aaa;font-size:10px}
+.backup-preview{display:grid;gap:7px;width:100%;padding:13px;border:1px solid #28563a;background:#101712;font-size:11px;color:#ddd;line-height:1.6}
+.backup-preview b{color:#8ed1a7}
+.backup-preview small{color:#999;line-height:1.6}
+.backup-card button:disabled{opacity:.4;cursor:not-allowed}
+.backup-safety{margin-bottom:14px}
+.backup-safety ul{padding-left:18px;margin:10px 0 0;color:#aaa;font-size:11px;line-height:1.9}
+@media(max-width:700px){.backup-grid{grid-template-columns:1fr}.backup-card>p:not(.eyebrow){min-height:0}}
