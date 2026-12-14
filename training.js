@@ -151,6 +151,7 @@
       const local=saved.workouts?.find(x=>x.id===workout.id);
       if(local){local.cloudSynced=true;write(saved);}
       window.dmClearSyncQueue?.("dm_workouts",workout.id,workout.userId);
+      window.dmClearSyncQueue?.("dm_workouts",workout.id,workout.userId);
       cloudMessage=" y sincronizado con la nube";
     } catch(error) {
       console.error("[DARK MUSCLE] Workout cloud sync error:",error);
