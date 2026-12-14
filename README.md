@@ -46,3 +46,13 @@ Este commit **solo prepara el esquema SQL**. La aplicación publicada continúa 
 4. En una fase posterior, integrar el cliente Supabase mediante configuración pública segura y migración controlada.
 
 No introducir nunca la clave `service_role` en archivos del frontend ni en el repositorio. La clave pública `anon/publishable` puede usarse en el cliente cuando RLS esté correctamente configurado.
+
+
+## Fase 11.1 · Cliente Supabase inicializado
+
+- Se añade `supabase-client.js` con la URL del proyecto y la clave pública Publishable.
+- Se carga Supabase JS v2 desde jsDelivr antes de los módulos de la aplicación.
+- El cliente queda disponible como `window.dmSupabase`.
+- La clave Publishable está diseñada para uso público en navegador; la seguridad de los datos depende de las políticas RLS.
+- No se incorpora ninguna clave `service_role` o `secret`.
+- **Esta fase todavía no cambia el login ni sincroniza datos.** La aplicación conserva el modo local hasta completar autenticación, migración y sincronización verificadas.
