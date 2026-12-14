@@ -83,7 +83,8 @@
       checks.push({title:"Datos locales",tone:localTone,state:"Almacenamiento consultado",detail:localDetail});
 
       const cacheState = appCaches.length ? appCaches.join(", ") : "Sin caché de aplicación";
-      checks.push({title:"Versión instalada",tone:appCaches.some(name=>name.endsWith("-v4"))?"ok":appCaches.length?"warn":"bad",state:cacheState,detail:"Cachés de DARK MUSCLE detectadas: "+appCaches.length+"."});
+      const cacheTone = appCaches.length === 1 ? "ok" : appCaches.length > 1 ? "warn" : "bad";
+      checks.push({title:"Versión instalada",tone:cacheTone,state:cacheState,detail:"Cachés de DARK MUSCLE detectadas: "+appCaches.length+"."});
 
       $("dmDiagnosticsGrid").innerHTML =
         card("NETWORK","Conexión",checks[0].state,checks[0].detail,checks[0].tone)+
