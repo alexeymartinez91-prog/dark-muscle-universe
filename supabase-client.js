@@ -50,10 +50,14 @@
 
   window.dmDeleteRoutine = async (routineId, userId) => {
     if (!window.dmSupabase) throw new Error("Supabase no está disponible.");
+    const {data:sessionData,error:sessionError}=await window.dmSupabase.auth.getSession();
+    if(sessionError)throw sessionError;
+    const sessionUserId=sessionData.session?.user?.id;
+    if(!sessionUserId||sessionUserId!==userId)throw new Error("La sesión no coincide con el propietario de esta rutina.");
     const result = await window.dmSupabase.from("dm_routines")
-      .delete().eq("user_id", userId).eq("legacy_id", String(routineId));
+      .delete().eq("user_id", sessionUserId).eq("legacy_id", String(routineId));
     if (result.error) throw result.error;
-    dmClearQueued("dm_routines",routineId,userId);
+    dmClearQueued("dm_routines",routineId,sessionUserId);
     return true;
   };
 
@@ -82,20 +86,28 @@
 
   window.dmDeleteMetric = async (metricId, userId) => {
     if (!window.dmSupabase) throw new Error("Supabase no está disponible.");
+    const {data:sessionData,error:sessionError}=await window.dmSupabase.auth.getSession();
+    if(sessionError)throw sessionError;
+    const sessionUserId=sessionData.session?.user?.id;
+    if(!sessionUserId||sessionUserId!==userId)throw new Error("La sesión no coincide con el propietario de estas medidas.");
     const result = await window.dmSupabase.from("dm_metrics")
-      .delete().eq("user_id", userId).eq("legacy_id", String(metricId));
+      .delete().eq("user_id", sessionUserId).eq("legacy_id", String(metricId));
     if (result.error) throw result.error;
-    dmClearQueued("dm_metrics",metricId,userId);
+    dmClearQueued("dm_metrics",metricId,sessionUserId);
     return true;
   };
 
 
   window.dmDeleteWorkout = async (workoutId, userId) => {
     if (!window.dmSupabase) throw new Error("Supabase no está disponible.");
+    const {data:sessionData,error:sessionError}=await window.dmSupabase.auth.getSession();
+    if(sessionError)throw sessionError;
+    const sessionUserId=sessionData.session?.user?.id;
+    if(!sessionUserId||sessionUserId!==userId)throw new Error("La sesión no coincide con el propietario de este entrenamiento.");
     const result = await window.dmSupabase.from("dm_workouts")
-      .delete().eq("user_id", userId).eq("legacy_id", String(workoutId));
+      .delete().eq("user_id", sessionUserId).eq("legacy_id", String(workoutId));
     if (result.error) throw result.error;
-    dmClearQueued("dm_workouts",workoutId,userId);
+    dmClearQueued("dm_workouts",workoutId,sessionUserId);
     return true;
   };
 
