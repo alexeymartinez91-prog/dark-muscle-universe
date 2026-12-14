@@ -138,6 +138,7 @@
       const { userId, state } = await getActiveUserId();
       const backup = validateBackup(pendingBackup, userId);
       let added = { workouts: 0, routines: 0, metrics: 0 };
+      const newlyAdded = { workouts: [], routines: [], metrics: [] };
       for (const key of ["workouts", "routines", "metrics"]) {
         if (!Array.isArray(state[key])) state[key] = [];
         const existing = new Set(state[key].filter(item => item?.userId === userId).map(item => String(item.id)));
@@ -145,17 +146,46 @@
           if (!existing.has(String(item.id))) {
             state[key].push(item);
             existing.add(String(item.id));
+            newlyAdded[key].push(item);
             added[key]++;
           }
         }
       }
       localStorage.setItem(STORE_KEY, JSON.stringify(state));
+
+      // Queue only records newly merged from this backup. The queue performs
+      // account-scoped upserts and retries automatically when connectivity returns.
+      // Rebuild exact added sets from the merge result without altering stored state.
+      const queued = { workouts: 0, routines: 0, metrics: 0 };
+      let queueWarning = "";
+      try {
+        if (typeof window.dmQueueWorkout !== "function" ||
+            typeof window.dmQueueRoutine !== "function" ||
+            typeof window.dmQueueMetric !== "function") {
+          throw new Error("El motor de sincronización no está disponible.");
+        }
+        for (const item of newlyAdded.workouts) { window.dmQueueWorkout(item); queued.workouts++; }
+        for (const item of newlyAdded.routines) { window.dmQueueRoutine(item); queued.routines++; }
+        for (const item of newlyAdded.metrics) { window.dmQueueMetric(item); queued.metrics++; }
+        if (navigator.onLine && typeof window.dmFlushSyncQueue === "function") {
+          await window.dmFlushSyncQueue();
+        }
+      } catch (syncError) {
+        console.error("[DARK MUSCLE] Backup cloud sync pending:", syncError);
+        queueWarning = " Los datos están guardados localmente, pero la sincronización cloud necesita atención: " +
+          (syncError.message || "error de sincronización") + ".";
+      }
+
       window.dispatchEvent(new Event("darkmuscle:data-updated"));
       const total = added.workouts + added.routines + added.metrics;
+      const pendingForAccount = (window.dmGetSyncQueue?.() || []).filter(item => item.userId === userId).length;
+      const cloudStatus = pendingForAccount === 0 && !queueWarning
+        ? " Sincronización cloud completada o sin cambios pendientes."
+        : " " + pendingForAccount + " operaciones pendientes de sincronizar.";
       $("dmRestorePreview").innerHTML =
         "<b>Restauración completada</b><span>" + added.workouts + " entrenamientos · " +
         added.routines + " rutinas · " + added.metrics + " registros añadidos.</span>" +
-        "<small>Los registros que ya existían se conservaron sin cambios. Recarga la app si alguna vista no se actualiza.</small>";
+        "<small>Los registros existentes se conservaron sin cambios." + escapeHtml(cloudStatus + queueWarning) + "</small>";
       $("dmRestoreConfirm").disabled = true;
       pendingBackup = null;
       $("dmRestoreFile").value = "";
