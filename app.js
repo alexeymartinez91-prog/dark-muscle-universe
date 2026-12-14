@@ -323,10 +323,53 @@
     e.target.reset(); $("metricDate").value=dateToday(); renderAll();
     notify("Registro corporal guardado"+cloudMessage+".");
   });
-  if ($("workoutForm")) $("workoutForm").addEventListener("submit",e=>{
+  if ($("workoutForm")) $("workoutForm").addEventListener("submit",async e=>{
     e.preventDefault();
     const workout={id:uid(),userId:data.currentUser,name:$("workoutName").value.trim(),date:$("workoutDate").value,duration:num("workoutDuration"),notes:$("workoutNotes").value.trim()};
-    data.workouts.push(workout); save(); e.target.reset(); $("workoutDate").value=dateToday(); renderAll(); notify("Entrenamiento registrado.");
+    if(!workout.name) return notify("Escribe un nombre para el entrenamiento.");
+    data.workouts.push(workout); save();
+    const submit=e.target.querySelector('button[type="submit"]'); if(submit) submit.disabled=true;
+    let cloudMessage=" · guardado localmente; pendiente de sincronización";
+    try {
+      if(!window.dmSupabase) throw new Error("Supabase no está disponible.");
+      const cloudRow={
+        user_id:workout.userId,
+        legacy_id:String(workout.id),
+        performed_on:workout.date,
+        title:workout.name,
+        duration_minutes:workout.duration,
+        workout_type:"",
+        notes:workout.notes||"",
+        routine_legacy_id:null,
+        planned_day_key:null,
+        exercises:[],
+        payload:workout
+      };
+      const {error}=await window.dmSupabase.from("dm_workouts")
+        .upsert(cloudRow,{onConflict:"user_id,legacy_id"});
+      if(error) throw error;
+      const latest=loadData();
+      const saved=latest.workouts.find(x=>String(x.id)===String(workout.id)&&x.userId===workout.userId);
+      if(saved) saved.cloudSynced=true;
+      localStorage.setItem(STORE,JSON.stringify(latest));
+      data=latest;
+      window.dmClearSyncQueue?.("dm_workouts",workout.id,workout.userId);
+      cloudMessage=" · sincronizado con Supabase";
+    } catch(error) {
+      console.error("[DARK MUSCLE] Basic workout sync error:",error);
+      try {
+        if(!window.dmQueueWorkout) throw new Error("Cola de sincronización no disponible.");
+        window.dmQueueWorkout(workout);
+        cloudMessage=" · guardado localmente; añadido a la cola de sincronización";
+      } catch(queueError) {
+        console.error("[DARK MUSCLE] Basic workout queue error:",queueError);
+        cloudMessage=" · guardado localmente; no se pudo registrar en la cola";
+      }
+    } finally {
+      if(submit) submit.disabled=false;
+    }
+    e.target.reset(); $("workoutDate").value=dateToday(); renderAll();
+    notify("Entrenamiento registrado"+cloudMessage+".");
   });
   function num(id) { const v=$(id).value.trim(); return v===""?null:Number(v); }
   async function removeItem(type,id) {
