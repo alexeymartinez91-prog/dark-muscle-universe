@@ -155,8 +155,6 @@
 
       // Queue only records newly merged from this backup. The queue performs
       // account-scoped upserts and retries automatically when connectivity returns.
-      // Rebuild exact added sets from the merge result without altering stored state.
-      const queued = { workouts: 0, routines: 0, metrics: 0 };
       let queueWarning = "";
       try {
         if (typeof window.dmQueueWorkout !== "function" ||
@@ -164,9 +162,9 @@
             typeof window.dmQueueMetric !== "function") {
           throw new Error("El motor de sincronización no está disponible.");
         }
-        for (const item of newlyAdded.workouts) { window.dmQueueWorkout(item); queued.workouts++; }
-        for (const item of newlyAdded.routines) { window.dmQueueRoutine(item); queued.routines++; }
-        for (const item of newlyAdded.metrics) { window.dmQueueMetric(item); queued.metrics++; }
+        for (const item of newlyAdded.workouts) window.dmQueueWorkout(item);
+        for (const item of newlyAdded.routines) window.dmQueueRoutine(item);
+        for (const item of newlyAdded.metrics) window.dmQueueMetric(item);
         if (navigator.onLine && typeof window.dmFlushSyncQueue === "function") {
           await window.dmFlushSyncQueue();
         }
