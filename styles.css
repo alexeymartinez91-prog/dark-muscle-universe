@@ -155,3 +155,15 @@
 .adaptive-next-step strong{display:block;color:#fff;font:700 18px var(--display)}
 .adaptive-next-step p:last-child{font-size:9px;line-height:1.65;color:#aaa;margin:5px 0 0}
 @media(max-width:700px){.adaptive-set-table{min-width:490px}.adaptive-next-step strong{font-size:16px}}
+
+
+/* DARK MUSCLE · SYSTEM DIAGNOSTICS */
+.diagnostics-summary{display:flex;align-items:center;gap:10px;padding:15px 18px;margin:0 0 15px;background:#141414;border:1px solid var(--line);font-size:12px;color:#ddd}
+.diagnostic-dot{width:9px;height:9px;display:inline-block;border-radius:50%;background:#888;box-shadow:0 0 10px currentColor;flex:none}
+.diagnostics-summary.ok{border-color:#28563a}.diagnostics-summary.ok .diagnostic-dot{background:#58bd78;color:#58bd78}
+.diagnostics-summary.warn{border-color:#66501f}.diagnostics-summary.warn .diagnostic-dot{background:#e2a63b;color:#e2a63b}
+.diagnostics-summary.bad{border-color:#61232b}.diagnostics-summary.bad .diagnostic-dot{background:#e32636;color:#e32636}
+.diagnostics-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:13px}
+.diagnostic-card{min-height:145px}.diagnostic-card h3{font:700 22px var(--display);margin:0 0 12px}.diagnostic-card p{color:#aaa;font-size:11px;line-height:1.7;margin:0}.diagnostic-card .diagnostic-state{display:inline-flex;align-items:center;gap:7px;margin:0 0 12px;font-size:9px;font-weight:800;letter-spacing:1px;text-transform:uppercase}.diagnostic-state::before{content:"";width:7px;height:7px;border-radius:50%;background:currentColor}.diagnostic-state.ok{color:#58bd78}.diagnostic-state.warn{color:#e2a63b}.diagnostic-state.bad{color:#ff6571}.diagnostics-footnote{font-size:10px;color:#777;margin-top:16px;line-height:1.7}
+@media(max-width:900px){.diagnostics-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:560px){.diagnostics-grid{grid-template-columns:1fr}.page-heading:has(#dmDiagnosticsRefresh){align-items:flex-start;gap:15px;flex-direction:column}}
