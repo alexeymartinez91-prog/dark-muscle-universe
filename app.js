@@ -191,6 +191,48 @@
     return localUser;
   }
 
+  // Si la nube falla temporalmente después de autenticar, permite entrar con la copia local.
+  // La sesión sigue validada por Supabase Auth; RLS continúa protegiendo cualquier escritura remota.
+  function useLocalCacheForAuthenticatedUser(authUser, displayName) {
+    data.metrics = Array.isArray(data.metrics) ? data.metrics : [];
+    data.routines = Array.isArray(data.routines) ? data.routines : [];
+    data.workouts = Array.isArray(data.workouts) ? data.workouts : [];
+    data.users = Array.isArray(data.users) ? data.users : [];
+
+    const email = (authUser.email || "").toLowerCase();
+    const cachedUser = data.users.find(u => u.id === authUser.id)
+      || data.users.find(u => (u.email || "").toLowerCase() === email);
+    const oldId = cachedUser?.id;
+    const userId = authUser.id;
+    if (oldId && oldId !== userId) {
+      for (const key of ["metrics", "routines", "workouts"]) {
+        data[key].forEach(item => { if (item.userId === oldId) item.userId = userId; });
+      }
+      data.users = data.users.filter(u => u.id !== oldId);
+    }
+    const user = { ...(cachedUser || {}), id: userId,
+      name: displayName || cachedUser?.name || authUser.user_metadata?.display_name || email.split("@")[0],
+      email };
+    delete user.password;
+    const existingIndex = data.users.findIndex(u => u.id === userId);
+    if (existingIndex >= 0) data.users[existingIndex] = user;
+    else data.users.push(user);
+    data.currentUser = userId;
+    save();
+    return user;
+  }
+
+  async function restoreAuthenticatedUser(authUser, displayName) {
+    try {
+      await migrateLegacyData(authUser, displayName);
+      return { cloud: true };
+    } catch (error) {
+      console.error("[DARK MUSCLE] Cloud restore unavailable; using local cache:", error);
+      useLocalCacheForAuthenticatedUser(authUser, displayName);
+      return { cloud: false, error };
+    }
+  }
+
   $("authForm").addEventListener("submit", async e => {
     e.preventDefault();
     const email = $("emailInput").value.trim().toLowerCase();
@@ -211,13 +253,15 @@
           $("authError").textContent = "Cuenta creada. Revisa tu correo para confirmar la dirección y después inicia sesión. Tus datos locales siguen guardados.";
           return;
         }
-        await migrateLegacyData(result.user, name);
+        const restore = await restoreAuthenticatedUser(result.user, name);
         enterApp();
+        if (!restore.cloud) notify("Sesión iniciada. La nube no está disponible; estás viendo la copia local de este dispositivo.");
       } else {
         const { data: result, error } = await supabase.auth.signInWithPassword({ email, password });
         if (error) throw error;
-        await migrateLegacyData(result.user);
+        const restore = await restoreAuthenticatedUser(result.user);
         enterApp();
+        if (!restore.cloud) notify("Sesión iniciada. La nube no está disponible; estás viendo la copia local de este dispositivo.");
       }
     } catch (error) {
       console.error("[DARK MUSCLE] Auth error:", error);
@@ -369,8 +413,9 @@
       const { data: result, error } = await getSupabase().auth.getSession();
       if (error) throw error;
       if (result.session?.user) {
-        await migrateLegacyData(result.session.user);
+        const restore = await restoreAuthenticatedUser(result.session.user);
         enterApp();
+        if (!restore.cloud) notify("Sin conexión con la nube. Se ha abierto la copia local de este dispositivo.");
       } else {
         data.currentUser = null;
         save();
