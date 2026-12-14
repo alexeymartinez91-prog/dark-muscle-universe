@@ -95,6 +95,7 @@
     const result = await window.dmSupabase.from("dm_workouts")
       .delete().eq("user_id", userId).eq("legacy_id", String(workoutId));
     if (result.error) throw result.error;
+    dmClearQueued("dm_workouts",workoutId,userId);
     return true;
   };
 
@@ -109,7 +110,7 @@
   window.dmQueueSync=({table,operation="upsert",row=null,userId,legacyId})=>{
     if(!["dm_workouts","dm_routines","dm_metrics"].includes(table)||!["upsert","delete"].includes(operation)||!userId||legacyId===undefined||legacyId===null)throw new Error("Operación de sincronización no válida.");
     const key=dmQueueKey(table,userId,legacyId),q=dmReadQueue(),item={key,table,operation,row:operation==="upsert"?row:null,userId,legacyId:String(legacyId),queuedAt:new Date().toISOString()};
-    const i=q.findIndex(x=>x.key===key);if(i>=0)q[i]=item;else q.push(item);dmWriteQueue(q);return q.length;
+    const i=q.findIndex(x=>x.key===key);if(i>=0)q[i]=item;else q.push(item);dmWriteQueue(q);if(navigator.onLine)setTimeout(()=>window.dmFlushSyncQueue?.().catch(console.error),0);return q.length;
   };
   window.dmQueueRoutine=r=>window.dmQueueSync({table:"dm_routines",userId:r.userId,legacyId:r.id,row:{user_id:r.userId,legacy_id:String(r.id),name:r.name||"Mi rutina",goal:r.goal||"",days:r.days||[],created_at:r.createdAt||new Date().toISOString(),updated_at:new Date().toISOString(),payload:r}});
   window.dmQueueMetric=m=>window.dmQueueSync({table:"dm_metrics",userId:m.userId,legacyId:m.id,row:{user_id:m.userId,legacy_id:String(m.id),recorded_on:m.date,weight:m.weight??null,waist:m.waist??null,chest:m.chest??null,arm:m.arm??null,payload:m}});
