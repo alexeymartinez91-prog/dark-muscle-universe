@@ -315,6 +315,8 @@
       cloudMessage=" · sincronizado con Supabase";
     } catch(error) {
       console.error("[DARK MUSCLE] Metric sync error:",error);
+      try { window.dmQueueMetric?.(metric); cloudMessage=" · guardado localmente; añadido a la cola de sincronización"; }
+      catch(queueError) { cloudMessage=" · guardado localmente; no se pudo registrar en la cola"; }
     } finally {
       if(submit) submit.disabled=false;
     }
@@ -335,8 +337,8 @@
         try { await window.dmDeleteRoutine(id,data.currentUser); }
         catch(error) {
           console.error("[DARK MUSCLE] Routine delete sync error:",error);
-          notify("No se eliminó: no se pudo confirmar el cambio en la nube.");
-          return;
+          try { window.dmQueueDelete?.("dm_routines",id,data.currentUser); notify("Eliminado de este dispositivo; borrado remoto pendiente."); }
+          catch(queueError) { notify("No se pudo registrar el borrado pendiente; conserva los datos y reintenta online."); return; }
         }
       }
     }
@@ -346,8 +348,8 @@
         try { await window.dmDeleteMetric(id,data.currentUser); }
         catch(error) {
           console.error("[DARK MUSCLE] Metric delete sync error:",error);
-          notify("No se eliminó: no se pudo confirmar el cambio en la nube.");
-          return;
+          try { window.dmQueueDelete?.("dm_metrics",id,data.currentUser); notify("Eliminado de este dispositivo; borrado remoto pendiente."); }
+          catch(queueError) { notify("No se pudo registrar el borrado pendiente; conserva los datos y reintenta online."); return; }
         }
       }
     }
@@ -357,8 +359,8 @@
         try { await window.dmDeleteWorkout(id,data.currentUser); }
         catch(error) {
           console.error("[DARK MUSCLE] Workout delete sync error:",error);
-          notify("No se eliminó: no se pudo confirmar el cambio en la nube.");
-          return;
+          try { window.dmQueueDelete?.("dm_workouts",id,data.currentUser); notify("Eliminado de este dispositivo; borrado remoto pendiente."); }
+          catch(queueError) { notify("No se pudo registrar el borrado pendiente; conserva los datos y reintenta online."); return; }
         }
       }
     }
