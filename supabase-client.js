@@ -3,7 +3,7 @@
    NEVER place a service_role or secret key in this file. */
 (() => {
   const SUPABASE_URL = "https://ccvdyntyfgdkkjcslxfd.supabase.co";
-  const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_uiLwiZTFzu1-pe54X6c5eg__0P69PM";
+  const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_uiLwiZTFzu1-pe54X6c5eg__0P69PM2";
 
   if (!window.supabase?.createClient) {
     console.error("[DARK MUSCLE] Supabase JS SDK did not load.");
