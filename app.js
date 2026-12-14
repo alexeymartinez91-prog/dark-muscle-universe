@@ -151,6 +151,31 @@
       ...data.metrics.filter(m => m.userId !== userId || !remoteMetricIds.has(String(m.id))),
       ...remoteMetrics
     ];
+    // Descarga entrenamientos cloud para recuperar el historial en otros dispositivos.
+    const remoteWorkoutsResult = await getSupabase().from("dm_workouts").select("*").eq("user_id", userId);
+    if (remoteWorkoutsResult.error) throw remoteWorkoutsResult.error;
+    const remoteWorkouts = (remoteWorkoutsResult.data || []).filter(row => row.legacy_id).map(row => {
+      const payload = row.payload && typeof row.payload === "object" ? row.payload : {};
+      return {
+        ...payload,
+        id: String(row.legacy_id),
+        userId,
+        name: row.title || payload.name || "Entrenamiento",
+        date: row.performed_on || payload.date || dateToday(),
+        duration: row.duration_minutes ?? payload.duration ?? null,
+        type: row.workout_type || payload.type || "",
+        notes: row.notes ?? payload.notes ?? "",
+        routineId: row.routine_legacy_id ?? payload.routineId ?? null,
+        plannedDayKey: row.planned_day_key ?? payload.plannedDayKey ?? null,
+        exercises: Array.isArray(row.exercises) ? row.exercises : (payload.exercises || []),
+        cloudSynced: true
+      };
+    });
+    const remoteWorkoutIds = new Set(remoteWorkouts.map(w => w.id));
+    data.workouts = [
+      ...data.workouts.filter(w => w.userId !== userId || !remoteWorkoutIds.has(String(w.id))),
+      ...remoteWorkouts
+    ];
 
     let localUser = data.users.find(u => u.id === userId);
     if (!localUser) {
@@ -277,6 +302,17 @@
         try { await window.dmDeleteMetric(id,data.currentUser); }
         catch(error) {
           console.error("[DARK MUSCLE] Metric delete sync error:",error);
+          notify("No se eliminó: no se pudo confirmar el cambio en la nube.");
+          return;
+        }
+      }
+    }
+    if (type === "workouts") {
+      const workout=data.workouts.find(x=>String(x.id)===String(id)&&x.userId===data.currentUser);
+      if (workout && window.dmDeleteWorkout) {
+        try { await window.dmDeleteWorkout(id,data.currentUser); }
+        catch(error) {
+          console.error("[DARK MUSCLE] Workout delete sync error:",error);
           notify("No se eliminó: no se pudo confirmar el cambio en la nube.");
           return;
         }
