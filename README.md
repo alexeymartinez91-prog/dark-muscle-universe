@@ -56,3 +56,14 @@ No introducir nunca la clave `service_role` en archivos del frontend ni en el re
 - La clave Publishable está diseñada para uso público en navegador; la seguridad de los datos depende de las políticas RLS.
 - No se incorpora ninguna clave `service_role` o `secret`.
 - **Esta fase todavía no cambia el login ni sincroniza datos.** La aplicación conserva el modo local hasta completar autenticación, migración y sincronización verificadas.
+
+
+## Fase 11.3 · Integración inicial de Supabase Auth
+
+- Registro e inicio de sesión con correo y contraseña mediante Supabase Auth.
+- Restauración de sesión persistente y cierre de sesión remoto.
+- Si existe un usuario local con el mismo correo, sus medidas, rutinas y entrenamientos se migran mediante `legacy_id` y upsert idempotente.
+- El almacenamiento local solo se remapea después de confirmar las escrituras remotas; no se elimina el historial.
+- Si la confirmación de correo está activa, el usuario debe verificar su email antes de iniciar sesión.
+- La sincronización bidireccional de cambios nuevos desde todos los módulos todavía está pendiente; esta fase migra el historial local existente al autenticarse.
+- Nunca se envía la contraseña local antigua a Supabase ni se usa una clave service_role en el navegador.
