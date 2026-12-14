@@ -104,3 +104,13 @@ No introducir nunca la clave `service_role` en archivos del frontend ni en el re
 - La cola offline de entrenamientos, rutinas y medidas sigue siendo la encargada de conservar y enviar cambios pendientes.
 - Esta implementación inicial debe probarse en el navegador real: cargar online, comprobar que el Service Worker queda activo, cerrar/abrir y después activar modo offline.
 - No se borra `localStorage`, IndexedDB ni la base de datos Supabase al actualizar la caché.
+
+
+## Fase 17.2 · Detección y aplicación controlada de actualizaciones
+
+- Se versiona la caché del shell para que cada despliegue pueda precargar una copia nueva sin reutilizar la caché anterior.
+- La aplicación comprueba actualizaciones al abrirse y después cada 60 minutos mientras permanece abierta.
+- El nuevo Service Worker puede activarse sin esperar a cerrar todas las ventanas.
+- Si una actualización toma el control de una página ya abierta, se pregunta antes de recargar para evitar perder formularios o trabajo sin guardar.
+- Si el usuario aplaza la recarga, la nueva versión se aplicará al recargar o volver a abrir la aplicación.
+- Las comprobaciones requieren conexión; el contenido ya almacenado sigue disponible offline.
