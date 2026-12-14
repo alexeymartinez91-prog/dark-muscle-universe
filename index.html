@@ -61,6 +61,7 @@
         <button class="nav-link" data-page="coach"><span>✦</span> AI Coach</button>
         <button class="nav-link" data-page="intelligent"><span>⌘</span> Sistema inteligente</button>
         <button class="nav-link" data-page="adaptive"><span>↗</span> Adaptive Engine</button>
+        <button class="nav-link" data-page="diagnostics"><span>⌁</span> Diagnóstico del sistema</button>
       </nav>
       <div class="sidebar-bottom">
         <div class="side-status"><i></i><div>UNIVERSE STATUS<small>Tu evolución, en marcha</small></div></div>
@@ -259,6 +260,19 @@
         <div class="section-heading routine-saved-heading"><div><p class="eyebrow">YOUR TRAINING BLUEPRINT</p><h2>PLANES GUARDADOS</h2></div><span class="count-pill" id="routineTotal">0 PROGRAMAS</span></div>
         <div id="routineList" class="routine-list"><div class="empty-state panel">Todavía no has creado ningún plan semanal.</div></div>
       </section>
+      <section class="page" id="page-diagnostics">
+        <div class="page-heading"><div><p class="eyebrow">SYSTEM HEALTH & RESILIENCE</p><h1>DIAGNÓSTICO<span class="red-dot">.</span></h1><p class="muted">Comprueba la conexión, el almacenamiento local y el estado de sincronización.</p></div><button class="btn btn-primary" id="dmDiagnosticsRefresh" type="button">ANALIZAR AHORA ↻</button></div>
+        <div class="diagnostics-summary" id="dmDiagnosticsSummary"><span class="diagnostic-dot"></span> Preparando diagnóstico...</div>
+        <div class="diagnostics-grid" id="dmDiagnosticsGrid">
+          <article class="panel diagnostic-card"><span class="eyebrow">RED</span><h3>Conexión</h3><p>Comprobando...</p></article>
+          <article class="panel diagnostic-card"><span class="eyebrow">CLOUD</span><h3>Supabase</h3><p>Comprobando...</p></article>
+          <article class="panel diagnostic-card"><span class="eyebrow">PWA</span><h3>Service Worker</h3><p>Comprobando...</p></article>
+          <article class="panel diagnostic-card"><span class="eyebrow">OFFLINE</span><h3>Cola de sincronización</h3><p>Comprobando...</p></article>
+          <article class="panel diagnostic-card"><span class="eyebrow">LOCAL DATA</span><h3>Datos de este dispositivo</h3><p>Comprobando...</p></article>
+          <article class="panel diagnostic-card"><span class="eyebrow">CACHE</span><h3>Versión instalada</h3><p>Comprobando...</p></article>
+        </div>
+        <p class="diagnostics-footnote" id="dmDiagnosticsUpdated">El diagnóstico consulta el estado técnico. No modifica ni elimina tus datos.</p>
+      </section>
     </main>
   </div>
   <div class="toast" id="toast" role="status"></div>
@@ -273,6 +287,7 @@
   <script src="coach.js?v=2"></script>
   <script src="intelligent-system.js?v=1"></script>
   <script src="adaptive-engine.js?v=3"></script>
+  <script src="diagnostics.js?v=1"></script>
   <script>
     // Register the offline shell and check for published versions.
     if ("serviceWorker" in navigator) {
