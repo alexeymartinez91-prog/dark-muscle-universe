@@ -25,6 +25,36 @@
     }
   );
 
+
+  // Centralized routine sync helpers. Local storage remains the immediate backup.
+  window.dmSyncRoutine = async routine => {
+    if (!window.dmSupabase) throw new Error("Supabase no está disponible.");
+    const { data: sessionData, error: sessionError } = await window.dmSupabase.auth.getSession();
+    if (sessionError) throw sessionError;
+    const userId = sessionData.session?.user?.id;
+    if (!userId || routine.userId !== userId) throw new Error("No hay una sesión válida para sincronizar esta rutina.");
+    const result = await window.dmSupabase.from("dm_routines").upsert({
+      user_id: userId,
+      legacy_id: String(routine.id),
+      name: routine.name || "Mi rutina",
+      goal: routine.goal || "",
+      days: routine.days || [],
+      created_at: routine.createdAt || new Date().toISOString(),
+      updated_at: new Date().toISOString(),
+      payload: routine
+    }, { onConflict: "user_id,legacy_id" });
+    if (result.error) throw result.error;
+    return true;
+  };
+
+  window.dmDeleteRoutine = async (routineId, userId) => {
+    if (!window.dmSupabase) throw new Error("Supabase no está disponible.");
+    const result = await window.dmSupabase.from("dm_routines")
+      .delete().eq("user_id", userId).eq("legacy_id", String(routineId));
+    if (result.error) throw result.error;
+    return true;
+  };
+
   window.dispatchEvent(new Event("darkmuscle:supabase-ready"));
   console.info("[DARK MUSCLE] Supabase client initialized.");
 })();
