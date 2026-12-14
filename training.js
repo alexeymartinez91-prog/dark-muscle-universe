@@ -150,10 +150,12 @@
       const saved=read();
       const local=saved.workouts?.find(x=>x.id===workout.id);
       if(local){local.cloudSynced=true;write(saved);}
+      window.dmClearSyncQueue?.("dm_workouts",workout.id,workout.userId);
       cloudMessage=" y sincronizado con la nube";
     } catch(error) {
       console.error("[DARK MUSCLE] Workout cloud sync error:",error);
-      cloudMessage=". Se ha conservado en este navegador, pero no se pudo sincronizar con la nube: "+(error.message||"error desconocido");
+      try { window.dmQueueWorkout?.(workout); cloudMessage=" · guardado localmente; añadido a la cola de sincronización"; }
+      catch(queueError) { cloudMessage=" · guardado localmente; no se pudo registrar en la cola"; }
     }
 
     alert("Entrenamiento guardado"+cloudMessage+". "+workout.totalSets+" series registradas.");
