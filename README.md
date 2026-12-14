@@ -67,3 +67,13 @@ No introducir nunca la clave `service_role` en archivos del frontend ni en el re
 - Si la confirmación de correo está activa, el usuario debe verificar su email antes de iniciar sesión.
 - La sincronización bidireccional de cambios nuevos desde todos los módulos todavía está pendiente; esta fase migra el historial local existente al autenticarse.
 - Nunca se envía la contraseña local antigua a Supabase ni se usa una clave service_role en el navegador.
+
+
+## Fase 14 · Auditoría inicial y resiliencia
+
+- Revisión estática del esquema Supabase: RLS está habilitado en perfiles, medidas, rutinas y entrenamientos; las políticas limitan cada operación a filas cuyo propietario coincide con `auth.uid()`.
+- La clave del cliente es Publishable. No se encontró una clave `service_role` en los archivos revisados.
+- Los índices únicos por `(user_id, legacy_id)` respaldan los upserts idempotentes.
+- Se añade recuperación degradada: si Supabase falla después de validar la sesión, la app permite entrar con la copia local de ese dispositivo y muestra un aviso. No convierte los datos locales en datos sincronizados; los cambios hechos sin conexión deberán sincronizarse cuando se implemente/reintente una cola de pendientes.
+- La sincronización entre dispositivos se realiza al restaurar/iniciar sesión o recargar la app; no es sincronización instantánea en tiempo real.
+- Auditoría estática del repositorio; no sustituye una prueba de penetración ni una revisión de la configuración real del panel Supabase.
