@@ -157,7 +157,19 @@
     }
 
     alert("Entrenamiento guardado"+cloudMessage+". "+workout.totalSets+" series registradas.");
-    location.reload();
+
+    // Actualiza los paneles sin recargar la aplicación ni interrumpir la sesión.
+    window.dispatchEvent(new Event("darkmuscle:data-updated"));
+    renderCompliance();
+    enhanceHistory();
+
+    // Limpia el formulario para la siguiente sesión, manteniendo la aplicación abierta.
+    form.reset();
+    $("smartWorkoutDate").value=today();
+    $("exerciseBuilder").innerHTML="";
+    exerciseCount=0;
+    addExercise();
+    $("executionHint").textContent="Sesión guardada. Puedes cargar otro día de tu programa o registrar un entrenamiento nuevo.";
   });
   function enhanceHistory() {
     const data=read(), workouts=(data.workouts||[]).filter(w=>w.userId===data.currentUser).sort((a,b)=>b.date.localeCompare(a.date));
