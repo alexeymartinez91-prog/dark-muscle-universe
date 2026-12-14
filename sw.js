@@ -1,5 +1,5 @@
 /* DARK MUSCLE UNIVERSE · offline application shell */
-const CACHE_NAME = "dark-muscle-shell-v4";
+const CACHE_NAME = "dark-muscle-shell-v5";
 const APP_SHELL = [
   "./",
   "./index.html",
@@ -15,6 +15,7 @@ const APP_SHELL = [
   "./intelligent-system.js?v=1",
   "./adaptive-engine.js?v=3",
   "./diagnostics.js?v=1",
+  "./backup.js?v=1",
   "./manifest.webmanifest",
   "./dm-icon.svg"
 ];
