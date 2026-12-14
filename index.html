@@ -5,6 +5,11 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="theme-color" content="#090909">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="dm-icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="dm-icon.svg">
   <meta name="description" content="DARK MUSCLE UNIVERSE — tu centro de control fitness.">
   <title>DARK MUSCLE UNIVERSE</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -268,5 +273,15 @@
   <script src="coach.js?v=2"></script>
   <script src="intelligent-system.js?v=1"></script>
   <script src="adaptive-engine.js?v=3"></script>
+  <script>
+    // Register the offline shell only on HTTPS or localhost.
+    if ("serviceWorker" in navigator) {
+      window.addEventListener("load", () => {
+        navigator.serviceWorker.register("./sw.js")
+          .then(registration => console.info("[DARK MUSCLE] Offline app ready.", registration.scope))
+          .catch(error => console.error("[DARK MUSCLE] Service worker registration failed:", error));
+      });
+    }
+  </script>
 </body>
 </html>
