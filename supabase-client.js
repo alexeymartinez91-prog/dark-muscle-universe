@@ -85,6 +85,15 @@
     return true;
   };
 
+
+  window.dmDeleteWorkout = async (workoutId, userId) => {
+    if (!window.dmSupabase) throw new Error("Supabase no está disponible.");
+    const result = await window.dmSupabase.from("dm_workouts")
+      .delete().eq("user_id", userId).eq("legacy_id", String(workoutId));
+    if (result.error) throw result.error;
+    return true;
+  };
+
   window.dispatchEvent(new Event("darkmuscle:supabase-ready"));
   console.info("[DARK MUSCLE] Supabase client initialized.");
 })();
