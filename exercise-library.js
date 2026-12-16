@@ -65,6 +65,7 @@
     [/calf raise|calves/,"Gemelos"],[/crunch|sit up|plank|abdominal|hanging leg raise/,"Abdominales"]
   ];
   const cleanText=value=>String(value||"").replace(/<[^>]*>/g," ").replace(/&nbsp;/g," ").replace(/&amp;/g,"&").replace(/\\s+/g," ").trim();
+  const safeHttpUrl=value=>{try{const url=new URL(String(value||""),location.origin);return ["https:","http:"].includes(url.protocol)?url.href:"";}catch{return "";}};
   function normalizeExternal(item){
     const translations=Array.isArray(item.translations)?item.translations:[];
     const tr=translations.find(t=>t.language===4)||translations.find(t=>t.language===2)||translations[0]||{};
@@ -78,7 +79,7 @@
     const normalizedEquipment=rawEquipment.map(x=>equipmentMap[normKey(x)]||"Otro");
     const equipment=[...new Set(normalizedEquipment)].join(", ")||"No especificado";
     const description=cleanText(tr.description||tr.notes||"");
-    const media=[...(item.images||[]),...(item.videos||[])].map(m=>m.image||m.video||m.url).filter(Boolean);
+    const media=[...(item.images||[]),...(item.videos||[])].map(m=>safeHttpUrl(m.image||m.video||m.url)).filter(Boolean);
     return {name,muscle,secondary:secondary.map(m=>muscleMap[normKey(m)]||m).join(", ")||"—",equipment,type:"Base externa",technique:description||"Consulta la ficha de origen para los detalles de ejecución.",mistakes:"",source:"wger",sourceUrl:"https://wger.de/exercise/"+(item.exercise_base||item.id)+"/view-base",license:tr.license?.full_name||tr.license?.name||"Consultar ficha",author:tr.license_author||item.license_author||"Contribuidores wger",media};
   }
   async function loadExternalCatalog(){
