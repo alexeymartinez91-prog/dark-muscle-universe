@@ -20,7 +20,7 @@
   function addSet(container, target={}) {
     const n = container.querySelectorAll("tbody tr").length + 1;
     const row = document.createElement("tr");
-    row.innerHTML = '<td class="set-number">'+n+'</td><td><input aria-label="Repeticiones" type="number" min="1" max="300" value="'+(target.reps||"")+'" required></td><td><input aria-label="Peso en kilos" type="number" min="0" max="1000" step="0.5" placeholder="60" required></td><td><input aria-label="RIR" type="number" min="0" max="10" step="1" value="'+(target.rir??"")+'"></td><td><button type="button" class="delete-btn remove-set" aria-label="Eliminar serie">×</button></td>';
+    row.innerHTML = '<td class="set-number">'+n+'</td><td><input aria-label="Repeticiones" type="number" min="1" max="300" value="'+safe(target.reps||"")+'" required></td><td><input aria-label="Peso en kilos" type="number" min="0" max="1000" step="0.5" placeholder="60" required></td><td><input aria-label="RIR" type="number" min="0" max="10" step="1" value="'+safe(target.rir??"")+'"></td><td><button type="button" class="delete-btn remove-set" aria-label="Eliminar serie">×</button></td>';
     container.querySelector("tbody").appendChild(row);
   }
   function addExercise(name="", planned=null) {
@@ -28,7 +28,7 @@
     const card = document.createElement("div");
     card.className = "exercise-card";
     card.dataset.planned = planned ? JSON.stringify(planned) : "";
-    const targetLabel=planned ? '<p class="planned-target">OBJETIVO · '+planned.sets+' SERIES · '+safe(planned.reps)+' REPS · RIR '+safe(planned.rir)+' · '+safe(planned.muscle||"")+'</p>' : "";
+    const targetLabel=planned ? '<p class="planned-target">OBJETIVO · '+safe(planned.sets)+' SERIES · '+safe(planned.reps)+' REPS · RIR '+safe(planned.rir)+' · '+safe(planned.muscle||"")+'</p>' : "";
     card.innerHTML = '<div class="exercise-card-top"><input class="exercise-name" aria-label="Nombre del ejercicio" placeholder="Ej. Press banca" value="'+safe(name)+'" required><button type="button" class="remove-exercise" aria-label="Eliminar ejercicio">×</button></div>'+targetLabel+'<table class="set-table"><thead><tr><th>SERIE</th><th>REPS</th><th>KG</th><th>RIR</th><th></th></tr></thead><tbody></tbody></table><div class="set-actions"><button type="button" class="mini-btn add-set">＋ AÑADIR SERIE</button><span class="form-hint">Peso · repeticiones · esfuerzo</span></div>';
     $("exerciseBuilder").appendChild(card);
     const count=planned ? Math.max(1,Number(planned.sets)||1) : 2;
@@ -151,7 +151,6 @@
       const local=saved.workouts?.find(x=>x.id===workout.id);
       if(local){local.cloudSynced=true;write(saved);}
       window.dmClearSyncQueue?.("dm_workouts",workout.id,workout.userId);
-      window.dmClearSyncQueue?.("dm_workouts",workout.id,workout.userId);
       cloudMessage=" y sincronizado con la nube";
     } catch(error) {
       console.error("[DARK MUSCLE] Workout cloud sync error:",error);
@@ -182,7 +181,7 @@
       const date=new Date(w.date+"T12:00:00");
       const summary=Array.isArray(w.exercises)?w.exercises.map(ex=>{
         const target=ex.planned?' <small class="planned-comparison">PLAN: '+ex.planned.sets+'×'+safe(ex.planned.reps)+' · RIR '+safe(ex.planned.rir)+'</small>':'';
-        return '<div><b>'+safe(ex.name)+'</b>'+target+' · '+ex.sets.map(s=>s.reps+'×'+s.weight+' kg'+(s.rir===null?'':' · RIR '+s.rir)).join(' / ')+'</div>';
+        return '<div><b>'+safe(ex.name)+'</b>'+target+' · '+ex.sets.map(s=>safe(s.reps)+'×'+safe(s.weight)+' kg'+(s.rir===null?'':' · RIR '+safe(s.rir))).join(' / ')+'</div>';
       }).join(''):'';
       const total=w.totalSets??(w.exercises||[]).reduce((n,x)=>n+(x.sets||[]).length,0);
       const volume=w.volume??(w.exercises||[]).reduce((n,x)=>n+(x.sets||[]).reduce((a,s)=>a+s.reps*s.weight,0),0);
