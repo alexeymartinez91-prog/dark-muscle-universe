@@ -1,13 +1,13 @@
 /* DARK MUSCLE UNIVERSE · offline application shell */
-const CACHE_NAME = "dark-muscle-shell-v11";
+const CACHE_NAME = "dark-muscle-shell-v12";
 const APP_SHELL = [
   "./",
   "./index.html",
   "./styles.css?v=12",
   "./supabase-client.js?v=9",
-  "./app.js?v=13",
-  "./training.js?v=7",
-  "./progression.js?v=1",
+  "./app.js?v=14",
+  "./training.js?v=8",
+  "./progression.js?v=2",
   "./routine-builder.js?v=3",
   "./exercise-library.js?v=6",
   "./analytics.js?v=1",
