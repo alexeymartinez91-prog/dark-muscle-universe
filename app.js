@@ -417,8 +417,8 @@
   function renderAll() { renderOverview(); renderWorkouts(); renderMetrics(); renderRoutines(); }
   function renderOverview() {
     const d=userData(), latest=d.metrics[d.metrics.length-1], previous=d.metrics[d.metrics.length-2];
-    $("statWeight").innerHTML=latest?.weight!==null && latest?.weight!==undefined ? latest.weight.toFixed(1)+' <small>kg</small>' : '— <small>kg</small>';
-    $("statWaist").innerHTML=latest?.waist!==null && latest?.waist!==undefined ? latest.waist.toFixed(1)+' <small>cm</small>' : '— <small>cm</small>';
+    $("statWeight").innerHTML=latest?.weight!==null && latest?.weight!==undefined && Number.isFinite(Number(latest.weight)) ? Number(latest.weight).toFixed(1)+' <small>kg</small>' : '— <small>kg</small>';
+    $("statWaist").innerHTML=latest?.waist!==null && latest?.waist!==undefined && Number.isFinite(Number(latest.waist)) ? Number(latest.waist).toFixed(1)+' <small>cm</small>' : '— <small>cm</small>';
     $("statWorkouts").textContent=d.workouts.length;
     $("weightChange").textContent=latest?.weight!=null && previous?.weight!=null ? (latest.weight-previous.weight>0?"+":"")+(latest.weight-previous.weight).toFixed(1)+" kg desde el registro anterior" : "Último registro corporal";
     const days=new Set(d.workouts.map(w=>w.date)); let streak=0, cursor=new Date(); cursor.setHours(0,0,0,0);
@@ -427,9 +427,9 @@
     drawChart("weightChart",d.metrics);
   }
   function drawChart(target,metrics) {
-    const el=$(target), points=metrics.filter(m=>m.weight!==null);
+    const el=$(target), points=metrics.filter(m=>m.weight!==null && m.weight!==undefined && Number.isFinite(Number(m.weight)));
     if(points.length<2){el.innerHTML='<div class="empty-state">Añade al menos dos registros de peso<br>para visualizar tu evolución.</div>';return;}
-    const vals=points.map(p=>p.weight), min=Math.min(...vals)-1, max=Math.max(...vals)+1, w=600,h=165,pad=28;
+    const vals=points.map(p=>Number(p.weight)), min=Math.min(...vals)-1, max=Math.max(...vals)+1, w=600,h=165,pad=28;
     const coords=vals.map((v,i)=>({x:pad+i*(w-2*pad)/(vals.length-1),y:h-pad-(v-min)/(max-min)*(h-2*pad)}));
     const path=coords.map((p,i)=>(i?"L":"M")+p.x+" "+p.y).join(" ");
     const area=path+" L "+coords[coords.length-1].x+" "+(h-pad)+" L "+coords[0].x+" "+(h-pad)+" Z";
