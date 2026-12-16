@@ -112,17 +112,28 @@
   };
 
 
-  // Persistent offline queue. Local data remains available until cloud confirmation.
+  // Persistent offline queue. Every operation is revalidated against the active
+  // Supabase session before it can reach the database.
   const DM_QUEUE_KEY="dm_cloud_sync_queue_v1";
-  const dmReadQueue=()=>{try{return JSON.parse(localStorage.getItem(DM_QUEUE_KEY))||[];}catch{return [];}};
+  const DM_ALLOWED_TABLES=new Set(["dm_workouts","dm_routines","dm_metrics"]);
+  const dmReadQueue=()=>{try{const q=JSON.parse(localStorage.getItem(DM_QUEUE_KEY));return Array.isArray(q)?q:[];}catch{return [];}};
   const dmWriteQueue=q=>{localStorage.setItem(DM_QUEUE_KEY,JSON.stringify(q));window.dispatchEvent(new Event("darkmuscle:queue-updated"));};
   const dmQueueKey=(table,userId,id)=>[table,userId,String(id)].join(":");
-  const dmClearQueued=(table,id,userId)=>{const key=dmQueueKey(table,userId,id);dmWriteQueue(dmReadQueue().filter(x=>x.key!==key));};
+  const dmClearQueued=(table,id,userId)=>{const key=dmQueueKey(table,userId,id);dmWriteQueue(dmReadQueue().filter(x=>x?.key!==key));};
+  const dmValidateQueueInput=({table,operation="upsert",row=null,userId,legacyId})=>{
+    if(!DM_ALLOWED_TABLES.has(table)||!["upsert","delete"].includes(operation)||typeof userId!=="string"||!userId.trim()||legacyId===undefined||legacyId===null||String(legacyId)==="")throw new Error("Operación de sincronización no válida.");
+    if(operation==="upsert"&&(!row||typeof row!=="object"||Array.isArray(row)||row.user_id!==userId||String(row.legacy_id)!==String(legacyId)||(row.payload?.userId&&row.payload.userId!==userId)))throw new Error("El propietario o identificador del registro no coincide.");
+  };
+  const dmValidateQueuedItem=(item,sessionUserId)=>{
+    if(!item||typeof item!=="object"||!DM_ALLOWED_TABLES.has(item.table)||!["upsert","delete"].includes(item.operation)||item.userId!==sessionUserId||item.legacyId===undefined||item.legacyId===null||String(item.legacyId)===""||item.key!==dmQueueKey(item.table,item.userId,item.legacyId))throw new Error("Operación pendiente inválida o no perteneciente a la sesión activa.");
+    if(item.operation==="upsert"&&(!item.row||typeof item.row!=="object"||Array.isArray(item.row)||item.row.user_id!==sessionUserId||String(item.row.legacy_id)!==String(item.legacyId)||(item.row.payload?.userId&&item.row.payload.userId!==sessionUserId)))throw new Error("El registro pendiente no pertenece a la sesión activa.");
+    return true;
+  };
   window.dmClearSyncQueue=dmClearQueued;
   window.dmQueueSync=({table,operation="upsert",row=null,userId,legacyId})=>{
-    if(!["dm_workouts","dm_routines","dm_metrics"].includes(table)||!["upsert","delete"].includes(operation)||!userId||legacyId===undefined||legacyId===null)throw new Error("Operación de sincronización no válida.");
+    dmValidateQueueInput({table,operation,row,userId,legacyId});
     const key=dmQueueKey(table,userId,legacyId),q=dmReadQueue(),item={key,table,operation,row:operation==="upsert"?row:null,userId,legacyId:String(legacyId),queuedAt:new Date().toISOString()};
-    const i=q.findIndex(x=>x.key===key);if(i>=0)q[i]=item;else q.push(item);dmWriteQueue(q);if(navigator.onLine)setTimeout(()=>window.dmFlushSyncQueue?.().catch(console.error),0);return q.length;
+    const i=q.findIndex(x=>x?.key===key);if(i>=0)q[i]=item;else q.push(item);dmWriteQueue(q);if(navigator.onLine)setTimeout(()=>window.dmFlushSyncQueue?.().catch(console.error),0);return q.length;
   };
   window.dmQueueRoutine=r=>window.dmQueueSync({table:"dm_routines",userId:r.userId,legacyId:r.id,row:{user_id:r.userId,legacy_id:String(r.id),name:r.name||"Mi rutina",goal:r.goal||"",days:r.days||[],created_at:r.createdAt||new Date().toISOString(),updated_at:new Date().toISOString(),payload:r}});
   window.dmQueueMetric=m=>window.dmQueueSync({table:"dm_metrics",userId:m.userId,legacyId:m.id,row:{user_id:m.userId,legacy_id:String(m.id),recorded_on:m.date,weight:m.weight??null,waist:m.waist??null,chest:m.chest??null,arm:m.arm??null,payload:m}});
@@ -136,22 +147,24 @@
     if(window.__dmQueueFlushing)return {synced:0,pending:dmReadQueue().length};
     window.__dmQueueFlushing=true;let synced=0;
     try{
-      for(const item of dmReadQueue().filter(x=>x.userId===userId)){
+      const pendingForSession=dmReadQueue().filter(x=>x?.userId===userId);
+      for(const item of pendingForSession){
         try{
+          dmValidateQueuedItem(item,userId);
           const result=item.operation==="delete"
             ?await window.dmSupabase.from(item.table).delete().eq("user_id",userId).eq("legacy_id",String(item.legacyId))
             :await window.dmSupabase.from(item.table).upsert(item.row,{onConflict:"user_id,legacy_id"});
           if(result.error)throw result.error;
-          const q=dmReadQueue(),same=q.find(x=>x.key===item.key&&x.queuedAt===item.queuedAt);
+          const q=dmReadQueue(),same=q.find(x=>x?.key===item.key&&x.queuedAt===item.queuedAt);
           if(same){
-            dmWriteQueue(q.filter(x=>!(x.key===item.key&&x.queuedAt===item.queuedAt)));
+            dmWriteQueue(q.filter(x=>!(x?.key===item.key&&x.queuedAt===item.queuedAt)));
             if(item.operation==="upsert"){
               const map={dm_workouts:"workouts",dm_routines:"routines",dm_metrics:"metrics"};
               try{const state=JSON.parse(localStorage.getItem("darkMuscleUniverse_v1"))||{};const entity=(state[map[item.table]]||[]).find(x=>String(x.id)===String(item.legacyId)&&x.userId===userId);if(entity){entity.cloudSynced=true;localStorage.setItem("darkMuscleUniverse_v1",JSON.stringify(state));}}catch{}
             }
           }
           synced++;
-        }catch(error){console.warn("[DARK MUSCLE] Pending sync retained:",item.table,item.legacyId,error?.message||error);break;}
+        }catch(error){console.warn("[DARK MUSCLE] Pending sync retained after validation/sync failure:",item?.table,item?.legacyId,error?.message||error);break;}
       }
     }finally{window.__dmQueueFlushing=false;window.dispatchEvent(new Event("darkmuscle:queue-updated"));}
     return {synced,pending:dmReadQueue().length};
