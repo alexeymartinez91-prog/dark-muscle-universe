@@ -68,7 +68,7 @@
       }
       const set = latest.best;
       const rir = set.rir===null || set.rir===undefined ? "" : " · RIR "+set.rir;
-      return '<article class="progression-item"><div><div class="progression-title">'+safe(group.name)+'</div><div class="progression-sub">Última: '+dateFmt(latest.date)+' · '+safe(latest.workout)+'<br>Mejor serie: '+set.reps+' reps × '+fmt(set.weight)+' kg'+rir+'<br>Récord histórico estimado: '+fmt(allTimeBest)+' kg</div><div class="progression-status '+(isPR?'is-pr':'')+'">'+status+'</div><div class="progression-sub">'+advice+'</div></div><div class="progression-metrics"><strong>'+fmt(latest.e1rm)+' kg</strong><small>1RM ESTIMADO</small></div></article>';
+      return '<article class="progression-item"><div><div class="progression-title">'+safe(group.name)+'</div><div class="progression-sub">Última: '+dateFmt(latest.date)+' · '+safe(latest.workout)+'<br>Mejor serie: '+safe(set.reps)+' reps × '+fmt(set.weight)+' kg'+safe(rir)+'<br>Récord histórico estimado: '+fmt(allTimeBest)+' kg</div><div class="progression-status '+(isPR?'is-pr':'')+'">'+status+'</div><div class="progression-sub">'+advice+'</div></div><div class="progression-metrics"><strong>'+fmt(latest.e1rm)+' kg</strong><small>1RM ESTIMADO</small></div></article>';
     }).join("");
   }
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded",render);
